@@ -41,6 +41,9 @@ const a = await call('POST', 'master/clients', { master: true, body: { slug: 'ta
 ok(a.status === 201 && a.j.password && a.j.password.length >= 8, 'client A created with a password');
 ok((await call('POST', 'master/clients', { master: true, body: { slug: 'take', name: 'again', email: 'again@example.com' } })).status === 409, 'duplicate site refused');
 const b = await call('POST', 'master/clients', { master: true, body: { slug: 'shop', name: 'Other Shop', email: 'shop@example.com', password: 'my-own-password' } });
+// both are paying customers (a 2DWeb plan), so they may change things
+await call('POST', 'master/clients/take/plan', { master: true, body: { plan: 'pro' } });
+await call('POST', 'master/clients/shop/plan', { master: true, body: { plan: 'pro' } });
 ok(b.status === 201 && b.j.password === 'my-own-password', 'client B with a chosen password');
 ok(/^[a-z]+-[a-z]+-[a-z]+-\d\d$/.test(makePassword()), 'generated password is readable');
 const stored = env.DB.prepare('SELECT pw_hash FROM clients WHERE slug = ?');
@@ -66,7 +69,7 @@ ok((await call('POST', 'master/clients', { master: true, body: { slug: 'second',
 ok((await call('POST', 'login', { body: { email: ' TAKE@Example.com ', password: a.j.password }, ip: '7.7.7.7' })).status === 200, 'capital letters and spaces in the email do not matter');
 ok((await call('POST', 'login', { body: { client: 'take', password: a.j.password }, ip: '7.7.7.8' })).status === 401, 'the old site-name sign-in is gone');
 const me = await call('GET', 'me', { token: TA });
-ok(me.j.email === 'take@example.com' && me.j.plan === null, 'me shows the email and no plan yet');
+ok(me.j.email === 'take@example.com' && me.j.plan === 'pro' && me.j.subscribed === true, 'me shows the email and the plan');
 ok((await call('POST', 'master/clients/take/plan', { body: { plan: 'standard', paid_until: '2027-01-31' } })).status === 401, 'plan needs the secret');
 ok((await call('POST', 'master/clients/take/plan', { master: true, body: { plan: 'standard', paid_until: 'soon' } })).status === 400, 'bad paid-until date refused');
 ok((await call('POST', 'master/clients/take/plan', { master: true, body: { plan: 'standard', paid_until: '2027-01-31' } })).status === 200, 'plan and paid-until can be set');
@@ -194,14 +197,24 @@ ok((await call('POST', 'sso', { body: { token: 'forged' } })).status === 401, 'a
 ok((await call('POST', 'sso', { body: {} })).status === 401, 'no token, no session');
 const s1 = await call('POST', 'sso', { body: { token: 'good-new' } });
 ok(s1.status === 200 && s1.j.token && s1.j.client.email === 'fresh@owner.com' && s1.j.client.slug === 'fresh-bakery', 'a first Djinja-C sign-in makes the 2DWeb account from the Djinja-C one');
-ok(s1.j.products['2dweb'].tier === 'pro', 'what the account subscribes to comes back with it');
+ok(s1.j.client.subscribed === false, 'a 2DWeb plan the user wrote into their own login profile unlocks nothing');
+ok((await call('POST', 'items', { token: s1.j.token, body: { name: 'Bread' } })).status === 402, 'no subscription: they can look but not change anything');
+env.accountMe = async (tk) => ({ 'good-new': { email: 'fresh@owner.com', apps: { '2dweb': { plan: 'pro', until: '2099-12-31' } } }, 'good-take': { email: 'take@example.com', apps: {} } }[tk] || null);
+const s1b = await call('POST', 'sso', { body: { token: 'good-new' } });
+ok(s1b.j.client.subscribed === true, 'a 2DWeb subscription on djinja-c.com unlocks changes at the next sign-in');
+ok((await call('POST', 'items', { token: s1b.j.token, body: { name: 'Bread' } })).status === 201, '...and they can add a product');
+ok((await call('GET', 'me', { token: s1b.j.token })).j.subscribed === true, 'the app is told it is subscribed');
 ok((await call('GET', 'items', { token: s1.j.token })).status === 200, 'the session works like any other');
 ok((await call('POST', 'sso', { body: { token: 'good-new' } })).j.client.slug === 'fresh-bakery', 'signing in again opens the same account, not a second one');
 const s2 = await call('POST', 'sso', { body: { token: 'good-take' } });
 ok(s2.status === 200 && s2.j.client.slug === 'take', 'an existing 2DWeb account with the same email is the one opened');
 ok((await call('GET', 'orders', { token: s2.j.token })).j.orders.length > 0, '...with all its own data');
 ok((await call('POST', 'login', { body: { email: 'fresh@owner.com', password: 'anything-at-all' }, ip: '60.0.0.1' })).status === 401, 'an account made through Djinja-C has no guessable 2DWeb password');
-delete env.verifyDjinja;
+ok(s2.j.client.subscribed === false && (await call('POST', 'items', { token: s2.j.token, body: { name: 'x' } })).status === 402, 'a subscription that ended on djinja-c.com stops changes');
+env.accountMe = async () => null;
+const s3 = await call('POST', 'sso', { body: { token: 'good-new' } });
+ok(s3.j.client.subscribed === true, 'if djinja-c.com cannot be reached, the plan on file stays');
+delete env.verifyDjinja; delete env.accountMe;
 
 // ---- import, history, password
 ok((await call('POST', 'master/clients/take/import', { master: true, body: { items: [{ id: 'tea', name: 'Tea', price: 5000, cat: 'Drinks' }, { id: 'nasi-goreng', name: 'dup' }] } })).j.imported === 2, 'import runs');
@@ -215,6 +228,7 @@ ok((await call('POST', 'password', { token: TA, body: { current: a.j.password, p
 ok((await call('POST', 'password', { token: TA, body: { current: a.j.password, password: 'brand-new-password' } })).status === 200, 'password changed');
 ok((await call('POST', 'login', { body: { email: 'take@example.com', password: a.j.password }, ip: '5.5.5.5' })).status === 401, 'old password stops working');
 ok((await call('POST', 'login', { body: { email: 'take@example.com', password: 'brand-new-password' }, ip: '5.5.5.5' })).status === 200, 'new password works');
+await call('POST', 'master/clients/take/plan', { master: true, body: { plan: 'pro' } });
 const reset = await call('POST', 'master/clients/take/password', { master: true });
 ok(reset.status === 200 && (await call('GET', 'items', { token: TA })).status === 401, 'a reset ends every old sign-in');
 await call('POST', 'logout', { token: TB });

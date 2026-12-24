@@ -309,9 +309,20 @@ export async function handle(request, env) {
       await newClient(db, slug, name, 0, rnd(24), email);
       cl = await db.prepare('SELECT * FROM clients WHERE email = ?').bind(email).first();
     }
+    // What they have paid for comes from djinja-c.com's protected list, never from the
+    // login profile (the user can edit that). If djinja-c.com cannot be reached, the plan
+    // already on file stays as it is.
+    let acct = null;
+    try { acct = env.accountMe ? await env.accountMe(tk) : await accountMe(tk); } catch { acct = null; }
+    if (acct && acct.apps) {
+      const w = acct.apps['2dweb'];
+      await db.prepare('UPDATE clients SET plan = ?, paid_until = ? WHERE id = ?').bind(w ? (w.plan || 'active') : null, w ? (w.until || null) : null, cl.id).run();
+      cl = await db.prepare('SELECT * FROM clients WHERE id = ?').bind(cl.id).first();
+    }
+    const subscribed = !!cl.plan && (!cl.paid_until || cl.paid_until >= today(0));
     const t = rnd(32);
     await db.prepare("INSERT INTO sessions (hash, client_id, expires) VALUES (?, ?, datetime('now', '+30 days'))").bind(await sha(t), cl.id).run();
-    return J({ token: t, client: { slug: cl.slug, name: cl.name, email: cl.email }, products: (user.user_metadata && user.user_metadata.products) || {} });
+    return J({ token: t, client: { slug: cl.slug, name: cl.name, email: cl.email, subscribed } });
   }
 
   // ---- sign in
@@ -392,8 +403,11 @@ export async function handle(request, env) {
     : null;
   if (!sess) return bad('Please sign in', 401);
   const cid = sess.id;
+  // Changing anything needs a 2DWeb subscription. Reading your own data never does.
+  const subscribed = !!sess.plan && (!sess.paid_until || sess.paid_until >= today(0));
+  if (method !== 'GET' && !subscribed && ['items', 'promos', 'orders', 'bookings'].includes(a)) return bad('Your 2DWeb subscription is not active.', 402);
 
-  if (a === 'me' && method === 'GET') return J({ slug: sess.slug, name: sess.name, email: sess.email, plan: sess.plan, paid_until: sess.paid_until });
+  if (a === 'me' && method === 'GET') return J({ slug: sess.slug, name: sess.name, email: sess.email, plan: sess.plan, paid_until: sess.paid_until, subscribed });
   if (a === 'logout' && method === 'POST') {
     await db.prepare('DELETE FROM sessions WHERE hash = ?').bind(await sha(tok)).run();
     return J({ ok: true });
@@ -599,6 +613,11 @@ function pick(row, v) { const o = {}; for (const k of Object.keys(v)) o[k] = row
 // it only lets the login service confirm a token that someone already holds.
 const DJINJA_AUTH = 'https://wydgdaqhltddeqafgvea.supabase.co';
 const DJINJA_KEY = 'sb_publishable_-uCVHsSGQY_ct8puRbYx8w_Weu4ElKn';
+// Which Djinja-C apps this login has paid for (djinja-c.com/api/account/me).
+async function accountMe(token) {
+  const r = await fetch('https://djinja-c.com/api/account/me', { headers: { authorization: 'Bearer ' + token } });
+  return r.ok ? r.json() : null;
+}
 async function djinjaUser(token) {
   const r = await fetch(DJINJA_AUTH + '/auth/v1/user', { headers: { apikey: DJINJA_KEY, authorization: 'Bearer ' + token } });
   return r.ok ? r.json() : null;

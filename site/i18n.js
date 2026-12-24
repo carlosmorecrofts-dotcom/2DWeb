@@ -839,6 +839,21 @@
   };
   Object.keys(SSO).forEach(function (c) { Object.assign(T[c], SSO[c]); });
 
+  // Subscriptions (added 2026-11-16): changes need a 2DWeb subscription on the Djinja-C account.
+  var SUB = {
+    pt: { 'Your 2DWeb subscription is not active.': 'A sua subscrição do 2DWeb não está ativa.', 'You can look around, but changes need a 2DWeb subscription.': 'Pode explorar, mas para fazer alterações precisa de uma subscrição do 2DWeb.', 'Subscribe': 'Subscrever' },
+    es: { 'Your 2DWeb subscription is not active.': 'Tu suscripción a 2DWeb no está activa.', 'You can look around, but changes need a 2DWeb subscription.': 'Puedes explorar, pero para hacer cambios necesitas una suscripción a 2DWeb.', 'Subscribe': 'Suscribirse' },
+    fr: { 'Your 2DWeb subscription is not active.': "Votre abonnement 2DWeb n'est pas actif.", 'You can look around, but changes need a 2DWeb subscription.': 'Vous pouvez explorer, mais les modifications nécessitent un abonnement 2DWeb.', 'Subscribe': "S'abonner" },
+    de: { 'Your 2DWeb subscription is not active.': 'Ihr 2DWeb-Abo ist nicht aktiv.', 'You can look around, but changes need a 2DWeb subscription.': 'Sie können sich umsehen, aber für Änderungen brauchen Sie ein 2DWeb-Abo.', 'Subscribe': 'Abonnieren' },
+    it: { 'Your 2DWeb subscription is not active.': 'Il tuo abbonamento a 2DWeb non è attivo.', 'You can look around, but changes need a 2DWeb subscription.': "Puoi dare un'occhiata, ma per fare modifiche serve un abbonamento a 2DWeb.", 'Subscribe': 'Abbonati' },
+    id: { 'Your 2DWeb subscription is not active.': 'Langganan 2DWeb Anda tidak aktif.', 'You can look around, but changes need a 2DWeb subscription.': 'Anda bisa melihat-lihat, tetapi perubahan memerlukan langganan 2DWeb.', 'Subscribe': 'Berlangganan' },
+    zh: { 'Your 2DWeb subscription is not active.': '你的 2DWeb 订阅未生效。', 'You can look around, but changes need a 2DWeb subscription.': '你可以随意浏览，但修改需要 2DWeb 订阅。', 'Subscribe': '订阅' },
+    ja: { 'Your 2DWeb subscription is not active.': '2DWeb のサブスクリプションが有効ではありません。', 'You can look around, but changes need a 2DWeb subscription.': '閲覧はできますが、変更には 2DWeb のサブスクリプションが必要です。', 'Subscribe': '申し込む' },
+    ko: { 'Your 2DWeb subscription is not active.': '2DWeb 구독이 활성화되어 있지 않습니다.', 'You can look around, but changes need a 2DWeb subscription.': '둘러볼 수는 있지만, 변경하려면 2DWeb 구독이 필요합니다.', 'Subscribe': '구독하기' },
+    ru: { 'Your 2DWeb subscription is not active.': 'Ваша подписка на 2DWeb не активна.', 'You can look around, but changes need a 2DWeb subscription.': 'Смотреть можно, но для изменений нужна подписка на 2DWeb.', 'Subscribe': 'Подписаться' },
+  };
+  Object.keys(SUB).forEach(function (c) { Object.assign(T[c], SUB[c]); });
+
   function pick() {
     var saved = null;
     try { saved = localStorage.getItem('djinja_lang'); } catch (e) {}

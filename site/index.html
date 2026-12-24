@@ -133,6 +133,11 @@ html.light .site{background:#fff}
     <button class="btn sm" type="button" data-auth="in" data-i18n>Sign in</button>
   </div>
 
+  <div id="subBar" class="guest hide">
+    <p><b data-i18n>Your 2DWeb subscription is not active.</b> <span data-i18n>You can look around, but changes need a 2DWeb subscription.</span></p>
+    <a class="btn sm gr" href="https://djinja-c.com/2dweb" data-i18n>Subscribe</a>
+  </div>
+
   <!-- the app: the same for everybody; only signed-in owners can change anything -->
   <section id="mgr">
     <div class="tabs" role="tablist">
@@ -319,8 +324,8 @@ html.light .site{background:#fff}
     start(j.client);
   }
   function signedOut() { token = null; store.set('dw_token', null); me = null; guest(); watchLive(); }
-  function start(c) { me = c; $('#whoName').textContent = c.name; show(true); render(); watchLive(); }
-  function guest() { show(false); render(); }
+  function start(c) { me = c; $('#whoName').textContent = c.name; $('#subBar').classList.toggle('hide', c.subscribed !== false); show(true); render(); watchLive(); }
+  function guest() { $('#subBar').classList.add('hide'); show(false); render(); }
 
   $('#loginForm').addEventListener('submit', function (e) {
     e.preventDefault(); $('#lerr').textContent = '';
