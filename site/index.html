@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap">
 <!-- The look, the bar, the menu and the sign-in are shared by every Djinja-C app: djinja-c-intelligence/design-convention -->
 <link rel="stylesheet" href="./assets/djinja-visuals.css?v=816e69b8db">
-<script src="./assets/djinja-app.js?v=d4a9083960"></script>
+<script src="./assets/djinja-app.js?v=168d3010c3"></script>
 <style>
 /* only what 2DWeb has of its own */
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.top .dj-h2{margin:0}
@@ -133,7 +133,7 @@ dialog .acts{justify-content:flex-start;margin-top:18px}dialog .acts .ro{margin-
       { id: 2, name: t('A confirmed table'), party: 2, date: day(0), time: '20:00', status: 'confirmed' },
       { id: 3, name: t('A seated table'), party: 6, date: day(0), time: '13:00', status: 'seated' } ] }; },
     history: function () { return { changes: [
-      { what: 'item changed', ref: t('Your best seller'), at: day(0) + ' 09:12:04' }, { what: 'promotion added', ref: t('Weekend sale'), at: day(-1) + ' 17:40:31' },
+      { what: 'item changed', ref: t('Your best seller'), before: '{"price":45}', after: '{"price":49}', at: day(0) + ' 09:12:04' }, { what: 'promotion added', ref: t('Weekend sale'), at: day(-1) + ' 17:40:31' },
       { what: 'item added', ref: t('A booking or appointment'), at: day(-6) + ' 08:30:00' } ] }; },
     site: function () { return { client: t('Your business'), items: SAMPLE.items().items.filter(function (i) { return i.active; }), promos: SAMPLE.promos().promos.slice(0, 1) }; }
   };
@@ -215,6 +215,20 @@ dialog .acts{justify-content:flex-start;margin-top:18px}dialog .acts .ro{margin-
     b ? 'PUT' : 'POST', b ? 'bookings/' + b.id : 'bookings', !!b);
   }
 
+  // ---------- history: the old and the new value of every field that a change really changed
+  var FIELD = { name: 'Name', title: 'Title', price: 'Price', cat: 'Category', desc: 'Description', text: 'Message for visitors', img: 'Photo link (https://...)', discount_pct: 'Discount %', code: 'Promo code',
+    starts: 'First day', ends: 'Last day', phone: 'Phone', party: 'Party size', date: 'Date', time: 'Time', note: 'Note', soldout: '', active: '', status: '', pay_status: '' };
+  function shown(k, v, what) {
+    var item = /^item/.test(what), names = /^booking/.test(what) ? BOOKING : ORDER;
+    return k === 'price' ? money(v) : k === 'soldout' ? t(v ? 'Sold out' : 'Back in stock') : k === 'active' ? t(item ? (v ? 'Show on my website' : 'Hidden') : v ? 'Turned on' : 'Off')
+      : k === 'status' ? t(names[v] || v) : k === 'pay_status' ? t(v === 'paid' ? 'Paid' : 'Unpaid') : v == null || v === '' ? '-' : String(v);
+  }
+  function changed(c) {
+    var b = JSON.parse(c.before || 'null'), a = JSON.parse(c.after || 'null');
+    return !a || !b ? [] : Object.keys(FIELD).filter(function (k) { return k in a && String(a[k] == null ? '' : a[k]) !== String(b[k] == null ? '' : b[k]); })
+      .map(function (k) { return (FIELD[k] && t(FIELD[k]) + ': ') + shown(k, b[k], c.what) + ' \u2192 ' + shown(k, a[k], c.what); });
+  }
+
   // ---------- the six screens
   var VIEW = {
     items: function (j) {
@@ -264,7 +278,7 @@ dialog .acts{justify-content:flex-start;margin-top:18px}dialog .acts .ro{margin-
         me && box([nameForm('Save'), el('p', { class: 'dj-note', style: 'margin-top:14px' }, [t('Your website reads its data from '), el('a', { class: 'dj-a', href: feed, target: '_blank', rel: 'noopener', text: feed })])])];
     },
     history: function (j) {
-      return [top('History'), note(t('Everything that was changed, newest first.')), lines(j.changes.map(function (c) { return line(t(c.what) + (c.ref ? ': ' + c.ref : ''), [c.at + ' UTC']); }), 'No changes yet.')];
+      return [top('History'), note(t('Everything that was changed, newest first.')), lines(j.changes.map(function (c) { return line(t(c.what) + (c.ref ? ': ' + c.ref : ''), [changed(c).concat(c.at + ' UTC').join('\n')]); }), 'No changes yet.')];
     }
   };
   // the business name makes the site on the first visit, and can be changed later in My website

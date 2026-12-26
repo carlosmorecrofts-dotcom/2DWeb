@@ -240,6 +240,7 @@ ok(/assets\/djinja-visuals\.css\?v=\w+/.test(html) && /assets\/djinja-app\.js\?v
 ok(/<html lang="en" data-dj-gate>/.test(html) && /app: '2dweb'[\s\S]{0,120}gate: 'plan'/.test(html), 'the app opens for a plan that has it');
 ok(!/password|<input[^>]+type="?email/i.test(html), 'no password and no sign-in form of its own');
 ok(html.includes("authorization: 'Bearer ' + token") && html.includes('DjinjaApp.need(j.need, j)') && /function change\([^)]*\) \{ if \(allowed\(\)\)/.test(html), 'the sign-in goes with every call, and what is missing is shown');
+ok(/function changed\(c\)/.test(html) && html.includes('changed(c).concat('), 'the history shows the old and the new value, as the website says');
 ok(!/@keyframes|animation\s*:|infinite/i.test(html), 'the page itself has no animation (nothing pulses)');
 ok(!/[\u2013\u2014]/.test(html + site('manifest.webmanifest')), 'no long dashes in what people read');
 ok(!/<img[^>]+src="http/.test(html) && !/src="https?:/.test(html), 'no third-party scripts or images');
