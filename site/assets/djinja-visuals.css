@@ -1,9 +1,9 @@
-/* Djinja-C visual rules, web edition. Copyright (c) 2026 Djinja-C Limited.
-   The rules: djinja-c-intelligence/knowledge/visual-rules.md. The reference is
-   2DSUITE (src/index.html). Every Djinja-C app page links this file instead of
-   inventing its own colours. Nothing here blinks. Smooth movement (a sweep
-   between functions, a slow breathe) lives in the MOVEMENT part of APP-SHELL;
-   JARVIS alone keeps the old no-movement rule. */
+/* The look of every Djinja-C web app. Copyright (c) 2026 Djinja-C Limited.
+   The source is djinja-c-intelligence/design-convention/djinja-visuals.css on GitHub. Change it THERE and run
+   "node convention.mjs sync": the copies in the apps are replaced. The rules in words: README.md beside it and
+   knowledge/visual-rules.md. The reference is 2DSUITE (src/index.html in the app repository).
+   Nothing here blinks. Smooth movement (a sweep between functions, a slow breathe) lives in the MOVEMENT part
+   of APP-SHELL; JARVIS alone keeps the old no-movement rule. */
 :root{
   --bg:#03060d;--s1:#060c18;--s2:#0a1220;--s3:#0e1a2e;
   --bd:rgba(0,200,255,.10);--bhi:rgba(0,200,255,.25);
@@ -266,7 +266,7 @@ body.dj-app{
    The active hex button breathes on its own. Anyone whose computer asks for
    less motion gets none of it. */
 @keyframes dj-in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
-@keyframes dj-sweep{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+@keyframes dj-sweep{0%{transform:translateX(-120%);opacity:0}15%,80%{opacity:1}100%{transform:translateX(320%);opacity:0}}
 @keyframes dj-breathe{0%,100%{box-shadow:0 0 10px rgba(var(--c,var(--c-gr)),.14)}50%{box-shadow:0 0 26px rgba(var(--c,var(--c-gr)),.42)}}
 @keyframes dj-breathe-hex{0%,100%{filter:var(--hex-shadow) drop-shadow(0 0 4px rgba(var(--c,var(--c-cy)),.30))}50%{filter:var(--hex-shadow) drop-shadow(0 0 13px rgba(var(--c,var(--c-cy)),.75))}}
 .dj-sweep{position:relative;animation:dj-in .42s cubic-bezier(.2,.7,.2,1) both}
@@ -281,3 +281,150 @@ body.dj-app{
   .dj-sweep::before{display:none}
 }
 /* >>> APP-SHELL:END */
+
+/* <<< MENU:BEGIN  2DSUITE's own menu, written by scripts/menu-css.mjs from src/index.html: do not edit here */
+.dj-menuwrap{position:relative;flex-shrink:0;margin:0 12px 0 4px}
+.dj-menubtn{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:7px;height:28px;padding:0 13px 0 11px;border-radius:999px;border:1px solid rgba(0,200,255,.32);background:linear-gradient(180deg,rgba(0,200,255,.13),rgba(0,200,255,.03));color:#bfe9ff;font-family:var(--disp);font-size:9px;font-weight:700;letter-spacing:.14em;cursor:pointer;box-shadow:0 0 12px rgba(0,200,255,.12);transition:border-color .15s,box-shadow .15s,color .15s}
+.dj-menubtn > *{position:relative;z-index:1}
+.dj-menubtn::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;background:radial-gradient(130% 150% at 12% -70%,rgba(255,255,255,.30) 0%,rgba(255,255,255,.10) 58%,rgba(255,255,255,0) 58.6%),linear-gradient(0deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,0) 36%);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.12)}
+.dj-menubtn .dj-mb-icon{display:flex}
+.dj-menubtn .dj-mb-icon svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.dj-menubtn:hover,.dj-menubtn.on{border-color:rgba(0,255,170,.62);color:#00ffaa;box-shadow:0 0 16px rgba(0,255,170,.28)}
+.dj-menu{display:none;position:absolute;top:calc(100% + 10px);left:0;width:560px;max-width:calc(100vw - 24px);max-height:calc(100vh - 90px);overflow-y:auto;padding:16px 14px 10px;border-radius:16px;isolation:isolate;background:linear-gradient(160deg,rgba(17,34,55,.92),rgba(6,13,24,.95));border:1px solid rgba(0,200,255,.24);box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1),0 0 30px rgba(0,200,255,.08);backdrop-filter:blur(16px) saturate(140%);z-index:9998}
+.dj-menu.open{display:block;animation:dj-m-in .16s ease-out}
+@keyframes dj-m-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.dj-menu::before{content:'';position:absolute;left:20px;right:20px;top:0;height:2px;border-radius:2px;pointer-events:none;background:linear-gradient(90deg,#00ffaa,#ff9a3c 50%,#00c8ff);box-shadow:0 0 10px rgba(0,255,170,.35)}
+.dj-menu::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(110% 55% at 12% -12%,rgba(255,255,255,.11) 0%,rgba(255,255,255,.035) 60%,rgba(255,255,255,0) 61%),linear-gradient(112deg,rgba(255,255,255,0) 58%,rgba(255,255,255,.03) 58.5%,rgba(255,255,255,.03) 68%,rgba(255,255,255,0) 68.5%)}
+.dj-menu svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.dj-m-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.dj-m-col{min-width:0}
+.dj-m-sect{--c:0,200,255;padding:0 0 8px}
+.dj-m-sect.c-gr{--c:0,255,170}
+.dj-m-sect.c-or{--c:255,154,60}
+.dj-m-sect.c-cy{--c:0,200,255}
+.dj-m-hdr{display:flex;align-items:center;gap:8px;padding:4px 6px 5px;font-family:var(--disp);font-size:8.5px;font-weight:700;letter-spacing:.2em;color:rgb(var(--c));text-shadow:0 0 8px rgba(var(--c),.45)}
+.dj-m-hdr::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(var(--c),.42),rgba(var(--c),0))}
+.dj-m-item{display:flex;align-items:center;gap:10px;min-height:32px;margin:1px 0;padding:2px 8px 2px 4px;border-radius:10px;border:1px solid transparent;font-family:var(--sans);font-size:12.5px;font-weight:500;color:#d6ecff;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+.dj-m-item:hover{background:linear-gradient(180deg,rgba(var(--c),.17),rgba(var(--c),.05));border-color:rgba(var(--c),.42);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 14px rgba(var(--c),.12)}
+.dj-m-lbl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dj-m-ic{flex:0 0 24px;height:28px;display:flex;align-items:center;justify-content:center;color:rgb(var(--c));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,rgba(var(--c),.26),rgba(var(--c),.06) 60%,rgba(var(--c),.12))}
+.dj-m-ic svg{filter:drop-shadow(0 0 3px rgba(var(--c),.8))}
+.dj-m-kb{display:flex;gap:3px;flex-shrink:0}
+.dj-m-kb kbd{font-family:var(--mono);font-size:9.5px;line-height:1;padding:3px 5px;border-radius:5px;color:rgba(214,236,255,.8);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 -1px 0 rgba(0,0,0,.45)}
+.dj-m-hint{flex-shrink:0;font-family:var(--mono);font-size:9.5px;color:rgba(160,200,230,.55)}
+.dj-m-chev{flex-shrink:0;display:flex;color:rgba(160,200,230,.6)}
+.dj-m-chev svg{width:13px;height:13px}
+.dj-m-tools{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:2px 2px 2px}
+.dj-m-tool{height:34px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid rgba(var(--c),.24);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.015));color:rgb(var(--c));cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.dj-m-tool svg{width:16px;height:16px;filter:drop-shadow(0 0 3px rgba(var(--c),.7))}
+.dj-m-tool:hover{border-color:rgba(var(--c),.62);background:linear-gradient(180deg,rgba(var(--c),.2),rgba(var(--c),.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 12px rgba(var(--c),.22)}
+.dj-m-zoom{cursor:default}
+.dj-m-zoom:hover,html.light .dj-m-zoom:hover,:root[data-theme="light"] .dj-m-zoom:hover{background:none;border-color:transparent;box-shadow:none}
+.dj-m-step{display:flex;align-items:center;gap:3px;flex-shrink:0}
+.dj-m-sbtn{width:26px;height:24px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid rgba(var(--c),.3);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015));color:rgb(var(--c));cursor:pointer}
+.dj-m-sbtn:hover{border-color:rgba(var(--c),.68);background:rgba(var(--c),.16)}
+.dj-m-sbtn svg{width:12px;height:12px;stroke-width:2.3}
+.dj-m-val{min-width:40px;text-align:center;font-family:var(--mono);font-size:11px;color:#eaf6ff}
+.dj-m-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px;padding:8px 2px 0;border-top:1px solid rgba(255,255,255,.07)}
+.dj-m-brand{font-family:var(--disp);font-size:8.5px;letter-spacing:.2em;color:rgba(160,200,230,.5);padding-left:6px}
+.dj-m-foot .dj-m-exit{--c:255,77,106;min-width:180px}
+html.light .dj-menubtn,:root[data-theme="light"] .dj-menubtn{background:linear-gradient(180deg,#ffffff,#e4edf7);border-color:rgba(0,119,187,.32);color:#0068a8;box-shadow:0 1px 4px rgba(0,60,120,.12)}
+html.light .dj-menubtn::after,:root[data-theme="light"] .dj-menubtn::after{background:radial-gradient(130% 150% at 12% -70%,rgba(255,255,255,.85) 0%,rgba(255,255,255,.35) 58%,rgba(255,255,255,0) 58.6%),linear-gradient(0deg,rgba(60,90,130,.14) 0%,rgba(60,90,130,0) 40%);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(70,95,130,.28)}
+html.light .dj-menubtn:hover,:root[data-theme="light"] .dj-menubtn:hover,html.light .dj-menubtn.on,:root[data-theme="light"] .dj-menubtn.on{color:#008f5e;border-color:rgba(0,150,98,.55);box-shadow:0 0 12px rgba(0,150,98,.22)}
+html.light .dj-menu,:root[data-theme="light"] .dj-menu{background:linear-gradient(160deg,rgba(253,254,255,.96),rgba(229,237,247,.96));border-color:rgba(0,80,140,.2);box-shadow:0 24px 60px rgba(0,50,100,.24),0 0 0 1px rgba(255,255,255,.6),inset 0 1px 0 #fff}
+html.light .dj-menu::after,:root[data-theme="light"] .dj-menu::after{background:radial-gradient(110% 55% at 12% -12%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.4) 60%,rgba(255,255,255,0) 61%)}
+html.light .dj-m-sect.c-gr,:root[data-theme="light"] .dj-m-sect.c-gr{--c:0,150,98}
+html.light .dj-m-sect.c-or,:root[data-theme="light"] .dj-m-sect.c-or{--c:214,96,0}
+html.light .dj-m-sect.c-cy,:root[data-theme="light"] .dj-m-sect.c-cy{--c:0,119,187}
+html.light .dj-m-foot .dj-m-exit,:root[data-theme="light"] .dj-m-foot .dj-m-exit{--c:210,40,60}
+html.light .dj-m-hdr,:root[data-theme="light"] .dj-m-hdr{text-shadow:none}
+html.light .dj-m-item,:root[data-theme="light"] .dj-m-item{color:#0a1828}
+html.light .dj-m-item:hover,:root[data-theme="light"] .dj-m-item:hover{color:#001a33;background:linear-gradient(180deg,rgba(var(--c),.15),rgba(var(--c),.05));box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(var(--c),.12)}
+html.light .dj-m-ic svg,:root[data-theme="light"] .dj-m-ic svg,html.light .dj-m-tool svg,:root[data-theme="light"] .dj-m-tool svg{filter:none}
+html.light .dj-m-kb kbd,:root[data-theme="light"] .dj-m-kb kbd{color:#2a4058;background:linear-gradient(180deg,#fff,#e8eef6);border-color:rgba(0,60,120,.2);box-shadow:inset 0 -1px 0 rgba(0,40,80,.16)}
+html.light .dj-m-tool,:root[data-theme="light"] .dj-m-tool,html.light .dj-m-sbtn,:root[data-theme="light"] .dj-m-sbtn{background:linear-gradient(180deg,#fff,#edf2f8);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,40,80,.08)}
+html.light .dj-m-val,:root[data-theme="light"] .dj-m-val{color:#0a1828}
+html.light .dj-m-hint,:root[data-theme="light"] .dj-m-hint,html.light .dj-m-chev,:root[data-theme="light"] .dj-m-chev{color:rgba(10,40,70,.5)}
+html.light .dj-m-foot,:root[data-theme="light"] .dj-m-foot{border-top-color:rgba(0,60,120,.12)}
+html.light .dj-m-brand,:root[data-theme="light"] .dj-m-brand{color:rgba(10,24,40,.45)}
+/* >>> MENU:END */
+
+/* <<< FRAME:BEGIN
+   What djinja-app.js puts in every app: the ends of the top bar, the account, the sign-in card; and the parts
+   of a page inside the shell (rows, tabs, messages). */
+/* the blur sits on a layer of its own: a menu inside a blurred bar cannot blur the page behind it */
+.dj-frame{z-index:1200;backdrop-filter:none}
+.dj-frame::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;backdrop-filter:blur(14px)}
+.dj-frame .side{flex:0 1 auto;min-width:34px;min-height:30px}
+.dj-frame .dj-logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-decoration:none;color:var(--gr)}
+.dj-frame .dj-logo img{object-fit:contain}
+.dj-frame .dj-menuwrap{margin:0 4px 0 0}
+.dj-frame .dj-pills{display:flex;align-items:center;gap:8px;min-width:0}
+.dj-frame [data-lang-slot]{display:inline-flex}
+.dj-frame .dj-lang--icon .dj-lang-btn{width:34px;height:30px;border-radius:7px}
+button.dj-m-item{width:100%;background:none;text-align:left}
+.dj-m-foot .dj-m-item{width:auto} .dj-m-brand{white-space:nowrap}
+.dj .dj-m-item:hover{text-decoration:none}
+.dj-menubtn:focus-visible,.dj-m-item:focus-visible,.dj-m-tool:focus-visible,.dj-ib:focus-visible,.dj-me:focus-visible,.dj-cap:focus-visible,.dj-hxb:focus-visible,.dj-tab:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+/* a button that is a link keeps its colour; a quiet one is only its words */
+.dj a.dj-cap{color:rgb(var(--c));text-decoration:none}
+body.dj-app .dj-cap.quiet.quiet{border-color:transparent;background:none;box-shadow:none;color:var(--mute);font-weight:600}
+body.dj-app .dj-cap.quiet.quiet:hover{color:var(--cy)} .dj-cap.quiet::before{display:none}
+/* who is signed in: 2DSUITE's account circle, coloured by plan */
+.dj-me{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 11px 0 3px;border-radius:20px;border:1px solid var(--app-bar-bd);background:rgba(var(--c-cy),.06);
+  color:var(--mu);font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.dj-me:hover{border-color:rgba(var(--c-cy),.5)}
+.dj-me .av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 var(--sans);letter-spacing:0;color:#cfe0f0;background:linear-gradient(135deg,#4a6a8a,#2a4a6a)}
+.dj-me .av.pro{color:#000;background:linear-gradient(135deg,#00ffaa,#00c8ff)}
+.dj-me .av.studio{color:#000;background:linear-gradient(135deg,#00c8ff,#0080ff)}
+.dj-me .av.enterprise{color:#000;background:linear-gradient(135deg,#c880ff,#8040ff)}
+.dj-me.out{padding:0 13px;color:var(--gr);border-color:rgba(var(--c-gr),.45);background:rgba(var(--c-gr),.08)}
+/* the sign-in card, and what the plan does not open */
+html.dj-locked [data-dj-app]{display:none!important}
+.dj-gate{position:relative;z-index:1;min-height:calc(100vh - 56px);display:grid;place-items:center;padding:28px 18px}
+.dj-gate.over{position:fixed;inset:0;z-index:9000;min-height:0;overflow:auto;background:var(--app-dim)}
+.dj-gatecard{width:100%;max-width:440px;padding:34px 34px 26px;text-align:center;color:var(--tx)}
+.dj-gatecard .lg{width:76px;height:76px;margin:0 auto 14px;object-fit:contain}
+.dj-gatecard h1{margin:0 0 8px;font:800 21px/1.3 var(--disp);letter-spacing:.03em}
+.dj-gatecard p{margin:0 0 16px;color:var(--mu);font-size:15px;line-height:1.55}
+.dj-gatecard .dj-cap{width:100%;min-height:46px;margin-top:10px;padding:6px 16px;white-space:normal;text-decoration:none}
+.dj-gatecard .sm{margin:16px 0 0;color:var(--mute);font-size:13px}
+.dj-gatecard .sm a,.dj-a,.dj a.dj-a{color:var(--cy);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+/* forms inside a card */
+.dj-tabs{display:flex;margin:0 0 18px;border:1px solid var(--card-bd);border-radius:10px;overflow:hidden}
+.dj-tab{flex:1;padding:11px 8px;border:0;background:transparent;color:var(--mute);font:700 12px var(--sans);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.dj-tab.on{background:rgba(var(--c-cy),.12);color:var(--cy)}
+.dj-lb{display:block;margin:12px 0 5px;text-align:left;color:var(--mute);font:600 12px var(--sans);letter-spacing:.03em}
+.dj-gatecard .dj-field{min-height:44px;font-size:15px}
+.dj-or{display:flex;align-items:center;gap:12px;margin:18px 0 6px;color:var(--mute);font-size:12px}
+.dj-or::before,.dj-or::after{content:'';flex:1;height:1px;background:var(--card-bd)}
+.dj-say{margin:14px 0 0;padding:10px 12px;border-radius:9px;text-align:left;font-size:14px;line-height:1.45;background:rgba(var(--c-cy),.10);color:var(--tx);overflow-wrap:anywhere}
+.dj-say.ok{background:rgba(var(--c-gr),.13)} .dj-say.no{background:rgba(var(--c-ro),.12)}
+/* a page in the shell */
+.dj-page{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:26px 20px 56px}
+.dj-page.nar{max-width:780px}
+.dj-box{padding:20px 22px;margin-top:16px}
+.dj-box > h2{margin:0 0 4px;font:700 16px var(--disp);letter-spacing:.03em}
+.dj-note{margin:0;color:var(--mu);font-size:14px;line-height:1.55}
+.dj-li{display:flex;align-items:center;gap:14px;padding:12px 2px;border-top:1px solid var(--card-bd)}
+.dj-li:first-child{border-top:0}
+.dj-li img{width:40px;height:40px;object-fit:contain;flex:none}
+.dj-li .m{flex:1;min-width:0;overflow-wrap:anywhere}
+.dj-li b{display:block;font:700 14px var(--disp);letter-spacing:.02em}
+.dj-li .s{margin-top:3px;color:var(--mute);font:500 12px var(--mono)}
+.dj-li.on .s{color:var(--gr)}
+.dj-bar100{height:8px;margin:12px 0 8px;border-radius:4px;overflow:hidden;background:var(--card-bd)}
+.dj-bar100 i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gr),var(--cy))}
+.dj-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9500;max-width:calc(100vw - 24px);padding:11px 18px;border-radius:12px;border:1px solid var(--panel-bd);background:var(--s1);color:var(--tx);font:500 14px/1.4 var(--sans);box-shadow:0 12px 34px rgba(0,0,0,.4)}
+@media(max-width:640px){
+  .dj-frame{padding:0 10px}
+  .dj-frame .dj-logo{font-size:14px;gap:7px} .dj-frame .dj-logo img{width:26px;height:26px}
+  .dj-frame .dj-pills,.dj-frame .dj-ib.th,.dj-menubtn .dj-m-lb,.dj-me .nm{display:none}
+  .dj-menubtn{height:32px;padding:0 12px} .dj-me{padding:0 3px} .dj-me.out{padding:0 12px}
+  .dj-menu{width:calc(100vw - 20px);max-width:none;max-height:calc(100vh - 80px)} .dj-m-cols{grid-template-columns:1fr} .dj-m-item{min-height:42px}
+  .dj-gatecard{padding:26px 20px 20px} .dj-li{flex-wrap:wrap}
+}
+/* an iPhone zooms the page into any field with smaller letters */
+@media (pointer:coarse){.dj .dj-field.dj-field{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.dj-menu.open{animation:none}}
+/* >>> FRAME:END */

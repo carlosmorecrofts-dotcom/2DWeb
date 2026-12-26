@@ -1,716 +1,334 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-dj-gate>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>2DWeb</title>
+<title>2DWeb by Djinja-C</title>
 <meta name="description" content="Change your products, prices and promotions yourself. Your website updates by itself.">
-<meta name="theme-color" content="#03060d">
-<!-- Same as djinja-c.com: light unless the visitor chose dark, applied before paint. -->
-<script>(function(){try{var t=localStorage.getItem('djinja_theme');if(t==='dark'){document.documentElement.classList.remove('light');}else{document.documentElement.classList.add('light');}}catch(e){document.documentElement.classList.add('light');}})();</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="assets/icon_128.png">
-<link rel="apple-touch-icon" href="assets/icon_128.png">
-<link rel="stylesheet" href="assets/djinja-visuals.css">
+<meta name="theme-color" content="#e0e8f2">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/icon_128.png">
+<link rel="apple-touch-icon" href="./assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap">
+<!-- The look, the bar, the menu and the sign-in are shared by every Djinja-C app: djinja-c-intelligence/design-convention -->
+<link rel="stylesheet" href="./assets/djinja-visuals.css?v=816e69b8db">
+<script src="./assets/djinja-app.js?v=d4a9083960"></script>
 <style>
-/* 2DWeb: Djinja-C visual rules. Colours come from djinja-visuals.css tokens. Nothing pulses or blinks. */
-.app{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:16px 16px 90px}
-.bar-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.tabs{display:flex;gap:8px;margin:16px 0;overflow-x:auto}
-.tab{flex:1;min-width:96px;padding:12px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--plate);color:var(--mute);
-  font-family:var(--disp);font-size:12px;font-weight:700;letter-spacing:.06em;cursor:pointer;text-transform:uppercase;white-space:nowrap}
-.tab.on{color:var(--gr);border-color:rgba(var(--gr-rgb),.5);box-shadow:0 0 16px rgba(var(--gr-rgb),.18)}
-.tab:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid rgba(var(--cy-rgb),.4);
-  background:rgba(var(--cy-rgb),.08);color:var(--tx);font-family:var(--disp);font-size:13px;font-weight:700;letter-spacing:.05em;cursor:pointer}
-.btn.gr{background:var(--gr);border-color:var(--gr);color:#00170e}
-.btn.or{border-color:rgba(var(--or-rgb),.5);background:rgba(var(--or-rgb),.1);color:var(--or)}
-.btn.ro{border-color:rgba(255,34,85,.5);background:rgba(255,34,85,.1);color:var(--ro)}
-.btn.sm{min-height:38px;padding:6px 12px;font-size:12px}
-.btn[disabled]{opacity:.5;cursor:default}
-.row{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--bd);border-radius:12px;background:var(--plate);margin-bottom:10px}
-.row .main{flex:1;min-width:0}
-.row .nm{font-weight:700;font-size:16px;overflow-wrap:anywhere}
-.row .sub{color:var(--mute);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
-.row .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.row.off{opacity:.55}
-.price{font-family:var(--mono);color:var(--gr);white-space:nowrap}
-.state{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:20px;border:1px solid var(--bd);color:var(--mute)}
-.state.live{color:var(--gr);border-color:rgba(var(--gr-rgb),.4)}.state.soon{color:var(--cy);border-color:rgba(var(--cy-rgb),.4)}.state.sold{color:var(--or);border-color:rgba(var(--or-rgb),.45)}
-label{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:14px 0 6px}
-input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:rgba(3,6,13,.7);color:var(--tx);font:inherit;font-size:16px}
-html.light input,html.light textarea,html.light select{background:#fff}
-textarea{min-height:84px;resize:vertical}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.note{color:var(--mu);font-size:14px;line-height:1.5}
-.err{color:var(--ro);font-size:14px;min-height:20px;margin-top:10px}
-.ok{color:var(--gr)}
-dialog{border:1px solid var(--bhi);border-radius:16px;background:var(--s1);color:var(--tx);width:min(560px,94vw);max-height:92vh;overflow:auto;padding:20px}
-dialog::backdrop{background:rgba(0,0,0,.65)}
-.chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:16px;text-transform:none;letter-spacing:0;font-family:var(--sans);color:var(--tx)}
-.chk input{width:22px;height:22px;flex:none}
-.empty{text-align:center;color:var(--mute);padding:34px 10px}
-.hist{font-size:14px;padding:10px 0;border-bottom:1px solid var(--bd)}.hist time{font-family:var(--mono);color:var(--mute);font-size:12px}
+/* only what 2DWeb has of its own */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.top .dj-h2{margin:0}
+.dj-page > .dj-note{margin-top:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.pills .dj-pill{padding:3px 10px;font-size:10.5px}
+.dj-li.off .m{opacity:.5}.dj-li b,.dj-li .s,.offer,.dish .n{white-space:pre-wrap}
+.price{color:var(--gr)}
+.strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px}.strip span{flex:1;min-width:220px}
+.line{display:flex;gap:10px;flex-wrap:wrap}.line .dj-field{flex:1;min-width:200px;width:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.dj-field{min-height:42px;font-size:15px}textarea.dj-field{min-height:84px;resize:vertical}
+.tick{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--mu);font-size:15px;cursor:pointer}.tick input{width:20px;height:20px;accent-color:var(--gr)}
+.ticket{display:flex;gap:8px;margin-bottom:8px}.ticket .q{width:70px}.ticket .p{width:110px}
+dialog{width:min(560px,94vw);max-height:92vh;overflow:auto;margin:auto;color:var(--tx);background:var(--s1)}dialog::backdrop{background:rgba(3,8,16,.62)}
+dialog .acts{justify-content:flex-start;margin-top:18px}dialog .acts .ro{margin-left:auto}
+/* the website as its visitors see it */
+.site{margin-top:16px;overflow:hidden}.site .bar{display:flex;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--card-bd);color:var(--mute);font:500 12px var(--mono)}
+.site .bar i{width:9px;height:9px;border-radius:50%;background:var(--card-bd)}.site .in{padding:16px 20px 20px}.site h3{margin:0 0 12px;font:700 20px var(--disp)}
+.offer{margin-bottom:10px;padding:10px 12px;border:1px solid rgba(var(--c-gr),.45);border-radius:10px;background:rgba(var(--c-gr),.08);font-size:14px}.offer b{color:var(--gr)}
+.cat{margin:16px 0 6px;color:var(--cy);font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.dish{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--card-bd);font-size:15px}.dish.sold .n{text-decoration:line-through;color:var(--mute)}
 .hide{display:none!important}
-a.lk{color:var(--cy)}
-/* what 2DWeb does, shown to visitors who are not signed in */
-/* the headline, written the way djinja-c.com writes its own */
-.hero h1{font-family:'Orbitron',var(--disp);font-size:clamp(26px,5.2vw,48px);font-weight:900;line-height:1.02;letter-spacing:-.01em;margin:10px 0 14px}
-.t-gr{color:#00ff88;text-shadow:0 0 20px rgba(0,255,136,.7)}.t-or{color:#ff9a3c;text-shadow:0 0 20px rgba(255,154,60,.7)}
-.t-cy{color:#00d4ff;text-shadow:0 0 20px rgba(0,212,255,.7)}.t-wh{color:#fff}
-html.light .t-gr{color:#00a04c;text-shadow:none}html.light .t-or{color:#d9700f;text-shadow:none}html.light .t-cy{color:#0086c9;text-shadow:none}html.light .t-wh{color:#14202e}
-.theme-toggle{width:38px;min-height:38px;padding:0;font-size:15px}
-html.light input,html.light textarea,html.light select{border-color:rgba(0,80,140,.22)}
-html.light .btn{background:rgba(255,255,255,.75);border-color:rgba(0,80,140,.25)}
-html.light .btn.gr{background:var(--gr);border-color:var(--gr);color:#fff}
-html.light .btn.or{background:rgba(var(--or-rgb),.1);border-color:rgba(var(--or-rgb),.5)}
-html.light .btn.ro{background:rgba(204,17,68,.08);border-color:rgba(204,17,68,.45)}
-html.light dialog{background:#f6f9fc}
-html.light .site{background:#fff}
-.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
-.feat{border:1px solid var(--bd);border-left:3px solid var(--c);border-radius:12px;padding:14px;background:var(--plate)}
-.feat b{display:block;font-family:var(--disp);font-size:13px;letter-spacing:.04em;color:var(--c);margin-bottom:4px}
-.feat span{color:var(--mu);font-size:14px;line-height:1.45}
-.f-gr{--c:var(--gr)}.f-or{--c:var(--or)}.f-cy{--c:var(--cy)}
-.cta{display:flex;gap:10px;flex-wrap:wrap}
-.guest{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px;padding:12px 14px;border:1px solid rgba(var(--or-rgb),.45);border-radius:12px;background:rgba(var(--or-rgb),.08)}
-.guest p{flex:1;min-width:200px;margin:0;font-size:14px}
-.guest b{color:var(--or)}
-/* the website preview tab */
-.site{border:1px solid var(--bhi);border-radius:14px;overflow:hidden;background:var(--s1)}
-.site .top{display:flex;gap:6px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--bd);font-family:var(--mono);font-size:12px;color:var(--mute)}
-.site .top i{width:9px;height:9px;border-radius:50%;background:var(--bd)}
-.site .body{padding:16px}
-.site h3{font-family:var(--disp);font-size:20px;margin:0 0 12px}
-.banner{border:1px solid rgba(var(--gr-rgb),.45);background:rgba(var(--gr-rgb),.08);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
-.banner b{color:var(--gr)}
-.cat{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--cy);margin:16px 0 6px}
-.dish{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--bd);font-size:15px}
-.dish.sold .nm{text-decoration:line-through;color:var(--mute)}
-@media (max-width:700px){.feats{grid-template-columns:1fr 1fr}}
-@media (max-width:520px){.two,.feats{grid-template-columns:1fr}.row{flex-wrap:wrap}.row .acts{width:100%;justify-content:flex-start}}
+@media(max-width:640px){.two{grid-template-columns:1fr}.dj-li .acts{width:100%;justify-content:flex-start}.top .dj-cap{width:100%}.ticket{flex-wrap:wrap}.ticket .dj-field:first-child{flex:1 0 100%}}
 </style>
 </head>
-<body class="dj">
-<header class="dj-bar">
-  <a class="dj-brand" href="./"><img src="assets/icon_128.png" alt="" width="30" height="30"><span>2DWEB</span></a>
-  <div class="bar-r">
-    <span class="dj-pill cy hide" id="who"><span class="dot"></span><span id="whoName"></span></span>
-    <span id="langSlot"></span>
-    <button class="btn sm theme-toggle" id="themeToggle" type="button" data-i18n-aria="Switch between light and dark" data-i18n-title="Switch theme" aria-label="Switch between light and dark" title="Switch theme">&#9790;</button>
-    <button class="btn sm gr hide" id="install" type="button" data-i18n>Install app</button>
-    <button class="btn sm" id="inBtn" type="button" data-i18n>Sign in</button>
-    <button class="btn sm gr" id="upBtn" type="button" data-i18n>Create account</button>
-    <button class="btn sm hide" id="out" type="button" data-i18n>Sign out</button>
-  </div>
-</header>
-
-<main class="app">
-  <!-- what 2DWeb does: only for visitors who are not signed in -->
-  <section id="intro" class="dj-plate gr hero hide" style="margin-top:20px">
-    <div class="dj-eye" data-i18n>Your website, your control</div>
-    <h1 id="headline"><span class="t-gr">CHANGE</span> <span class="t-wh">YOUR WEBSITE</span><br><span class="t-or">SKIP</span> <span class="t-wh">THE DEVELOPER</span><br><span class="t-cy">UPDATE</span> <span class="t-wh">IN A MINUTE</span></h1>
-    <p class="note" data-i18n>Update products, prices and promotions from your phone or computer. Your website picks up every change by itself, usually within a minute.</p>
-    <div class="feats">
-      <div class="feat f-gr"><b data-i18n>Products and prices</b><span data-i18n>Add, edit and remove products or services, with prices, photos and categories.</span></div>
-      <div class="feat f-or"><b data-i18n>Sold out in one tap</b><span data-i18n>Mark something sold out or hide it, and bring it back the moment it returns.</span></div>
-      <div class="feat f-cy"><b data-i18n>Promotions with dates</b><span data-i18n>Discounts and promo codes that go live on their first day and end by themselves.</span></div>
-      <div class="feat f-gr"><b data-i18n>See your website</b><span data-i18n>Preview exactly what your visitors see right now.</span></div>
-      <div class="feat f-or"><b data-i18n>Every change recorded</b><span data-i18n>A history of what changed and when, with the old and new value.</span></div>
-      <div class="feat f-cy"><b data-i18n>Install as an app</b><span data-i18n>Put 2DWeb on your phone or desktop and open it like any other app.</span></div>
+<body class="dj dj-app" style="--dj-pic:url(./app-hex.jpg)">
+<div class="dj-pic"></div>
+<header class="dj-appbar"></header>
+<div data-dj-app>
+  <nav class="dj-toolbar" aria-label="2DWeb">
+    <div class="dj-grp gr">
+      <button class="dj-hxb" type="button" data-v="items"><svg viewBox="0 0 24 24"><path d="M4 8.2L12 4l8 4.2v7.6L12 20l-8-4.2z"/><path d="M4 8.2l8 4.3 8-4.3M12 12.5V20"/></svg><span class="lbl"></span></button>
+      <button class="dj-hxb" type="button" data-v="promos"><svg viewBox="0 0 24 24"><path d="M12.6 4H20v7.4l-8.3 8.2a1.6 1.6 0 0 1-2.3 0l-5-5a1.6 1.6 0 0 1 0-2.3z"/><path d="M16 8h.01"/></svg><span class="lbl"></span></button>
     </div>
-    <div class="cta">
-      <button class="btn gr" type="button" data-auth="up" data-i18n>Create account</button>
-      <button class="btn" type="button" data-auth="in" data-i18n>Sign in</button>
+    <div class="dj-grp or">
+      <button class="dj-hxb" type="button" data-v="orders"><svg viewBox="0 0 24 24"><path d="M6 4h12v16.4l-2.4-1.7-2.4 1.7-1.2-.9-1.2.9-2.4-1.7L6 20.4z"/><path d="M9 8.5h6M9 12.5h6"/></svg><span class="lbl"></span></button>
+      <button class="dj-hxb" type="button" data-v="bookings"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M9 15l2 2 4-4"/></svg><span class="lbl"></span></button>
     </div>
-  </section>
-
-  <div id="guestBar" class="guest hide">
-    <p><b data-i18n>This is a sample shop.</b> <span data-i18n>Look around everything 2DWeb does. To make changes, sign in or create an account.</span></p>
-    <button class="btn sm gr" type="button" data-auth="up" data-i18n>Create account</button>
-    <button class="btn sm" type="button" data-auth="in" data-i18n>Sign in</button>
-  </div>
-
-  <div id="subBar" class="guest hide">
-    <p><b data-i18n>Your 2DWeb subscription is not active.</b> <span data-i18n>You can look around, but changes need a 2DWeb subscription.</span></p>
-    <a class="btn sm gr" href="https://djinja-c.com/2dweb" data-i18n>Subscribe</a>
-  </div>
-
-  <!-- the app: the same for everybody; only signed-in owners can change anything -->
-  <section id="mgr">
-    <div class="tabs" role="tablist">
-      <button class="tab on" data-t="items" role="tab" type="button" data-i18n>Products</button>
-      <button class="tab" data-t="promos" role="tab" type="button" data-i18n>Promotions</button>
-      <button class="tab" data-t="orders" role="tab" type="button" data-i18n>Orders</button>
-      <button class="tab" data-t="bookings" role="tab" type="button" data-i18n>Bookings</button>
-      <button class="tab" data-t="site" role="tab" type="button" data-i18n>My website</button>
-      <button class="tab" data-t="hist" role="tab" type="button" data-i18n>History</button>
-      <button class="tab" data-t="acct" role="tab" type="button" data-i18n>Account</button>
+    <div class="dj-grp cy">
+      <button class="dj-hxb" type="button" data-v="site"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9h17M6.5 6.8h.01M9 6.8h.01M7 12.5h5M7 15.5h3.5M15 12.5h2.5v3H15z"/></svg><span class="lbl"></span></button>
+      <button class="dj-hxb" type="button" data-v="history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="lbl"></span></button>
     </div>
-    <div id="pane"></div>
-  </section>
-</main>
+  </nav>
+  <main class="dj-page nar" id="view"></main>
+</div>
+<dialog id="dlg" class="dj-panel dj-box"><form id="dlgForm" novalidate></form></dialog>
 
-<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
-
-<!-- sign in and create account -->
-<dialog id="auth" aria-labelledby="authTitle">
-  <div id="authWhy" class="banner hide"></div>
-  <section id="login">
-    <div class="dj-eye" data-i18n>Your website, your control</div>
-    <h2 class="dj-h2" id="authTitle" style="margin-top:8px" data-i18n>Sign in</h2>
-    <button class="btn gr" style="width:100%;margin-top:10px" type="button" data-sso data-i18n>Continue with your Djinja-C account</button>
-    <p class="note" style="margin:8px 0 0" data-i18n>One login for every Djinja-C app you subscribe to.</p>
-    <p class="note" style="text-align:center;margin:14px 0 0" data-i18n>or</p>
-    <form id="loginForm" autocomplete="on">
-      <label for="lsite" data-i18n>Email</label>
-      <input id="lsite" name="username" type="email" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="you@yourbusiness.com" required>
-      <label for="lpw" data-i18n>Password</label>
-      <input id="lpw" name="password" type="password" autocomplete="current-password" required>
-      <p class="note" style="margin:8px 0 0;text-align:right"><a href="#" class="lk" id="toForgot" data-i18n>Forgot password?</a></p>
-      <div class="err" id="lerr" role="alert"></div>
-      <button class="btn gr" style="width:100%;margin-top:6px" type="submit" data-i18n>Sign in</button>
-    </form>
-    <p class="note" style="margin-top:16px"><span data-i18n>New here?</span> <a href="#" class="lk" id="toSignup" data-i18n>Create an account</a></p>
-  </section>
-  <section id="signup" class="hide">
-    <div class="dj-eye" data-i18n>Your website, your control</div>
-    <h2 class="dj-h2" style="margin-top:8px" data-i18n>Create your account</h2>
-    <p class="note" data-i18n>Use the email of your Djinja-C account, so your payments and your site stay linked.</p>
-    <button class="btn gr" style="width:100%;margin-top:6px" type="button" data-sso data-i18n>Continue with your Djinja-C account</button>
-    <p class="note" style="text-align:center;margin:14px 0 0" data-i18n>or</p>
-    <form id="signupForm" autocomplete="on">
-      <label for="sname" data-i18n>Business name</label>
-      <input id="sname" name="organization" autocomplete="organization" placeholder="Your business name" data-i18n-ph="Your business name" required>
-      <label for="semail" data-i18n>Email</label>
-      <input id="semail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="you@yourbusiness.com" required>
-      <label for="spw" data-i18n>Password (at least 8 characters)</label>
-      <input id="spw" name="new-password" type="password" autocomplete="new-password" minlength="8" required>
-      <div class="err" id="serr" role="alert"></div>
-      <button class="btn gr" style="width:100%;margin-top:6px" type="submit" data-i18n>Create account</button>
-    </form>
-    <p class="note" style="margin-top:16px"><span data-i18n>Already have an account?</span> <a href="#" class="lk" id="toLogin" data-i18n>Sign in</a></p>
-  </section>
-  <!-- forgot password: ask for the email, a one-hour link is sent -->
-  <section id="forgot" class="hide">
-    <div class="dj-eye" data-i18n>Your website, your control</div>
-    <h2 class="dj-h2" style="margin-top:8px" data-i18n>Reset your password</h2>
-    <p class="note" data-i18n>Enter your email. We will send you a link to choose a new password.</p>
-    <form id="forgotForm">
-      <label for="femail" data-i18n>Email</label>
-      <input id="femail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="you@yourbusiness.com" required>
-      <div class="err" id="ferr" role="alert"></div>
-      <button class="btn gr" style="width:100%;margin-top:6px" type="submit" data-i18n>Send the link</button>
-    </form>
-    <p class="note" style="margin-top:16px"><a href="#" class="lk" data-back data-i18n>Back to sign in</a></p>
-  </section>
-  <!-- the page the emailed link opens -->
-  <section id="reset" class="hide">
-    <div class="dj-eye" data-i18n>Your website, your control</div>
-    <h2 class="dj-h2" style="margin-top:8px" data-i18n>Choose a new password</h2>
-    <form id="resetForm">
-      <label for="rpw" data-i18n>New password (at least 8 characters)</label>
-      <input id="rpw" name="new-password" type="password" autocomplete="new-password" minlength="8" required>
-      <div class="err" id="rerr" role="alert"></div>
-      <button class="btn gr" style="width:100%;margin-top:6px" type="submit" data-i18n>Save and sign in</button>
-    </form>
-    <p class="note" style="margin-top:16px"><a href="#" class="lk" data-back data-i18n>Back to sign in</a></p>
-  </section>
-  <button class="btn" type="button" id="authClose" style="width:100%;margin-top:14px" data-i18n>Not now</button>
-</dialog>
-
-<script src="i18n.js"></script>
+<script src="./i18n.js"></script>
 <script>
 (function () {
-  var t = I18N.t;
-  var $ = function (s, r) { return (r || document).querySelector(s); };
-  var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
-  var token = store.get('dw_token'), me = null, tab = 'items';
+  'use strict';
+  var t = I18N.t, me = null, whose = '', view = 'items', turn = 0, seen = '', timer = null; // me: the member's own site; null = the sample shop
+  function $(s) { return document.querySelector(s); }
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
     for (var k in (attrs || {})) { if (k === 'text') n.textContent = attrs[k]; else if (k === 'class') n.className = attrs[k]; else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), attrs[k]); else n.setAttribute(k, attrs[k]); }
-    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    (kids || []).forEach(function (c) { if (c) n.append(c); });
     return n;
   }
-  function api(method, path, data) {
-    var h = { 'content-type': 'application/json' };
-    if (token) h.authorization = 'Bearer ' + token;
-    return fetch('/api/' + path, { method: method, headers: h, body: data ? JSON.stringify(data) : undefined }).then(function (r) {
+  function cap(colour, text, run) { return el('button', { class: 'dj-cap ' + colour, type: 'button', text: text, onclick: run }); }
+  function pill(colour, text) { return el('span', { class: 'dj-pill ' + colour, text: text }); }
+  function box(kids, cls) { return el('section', { class: 'dj-panel ' + (cls || 'dj-box') }, kids); }
+  function note(text) { return el('p', { class: 'dj-note', text: text }); }
+  function top(title, addText, add) { return el('div', { class: 'top' }, [el('h1', { class: 'dj-h2', text: t(title) }), addText && cap('gr', t(addText), add)]); }
+  function line(name, sub, pills, acts, off) {
+    return el('div', { class: 'dj-li' + (off ? ' off' : '') }, [
+      el('div', { class: 'm' }, [el('b', { text: name }), sub && el('div', { class: 's' }, sub), pills && el('div', { class: 'pills' }, pills)]),
+      acts && el('div', { class: 'acts' }, acts)]);
+  }
+  function lines(rows, nothing) { return box(rows.length ? rows : [note(t(nothing))]); }
+
+  // Every call carries the sign-in, and the server checks it. What is missing (signin, pay) has a card of its own.
+  function api(method, path, data, quiet) {
+    return DjinjaAccount.token().then(function (token) {
+      return fetch('/api/' + path, { method: method, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: data ? JSON.stringify(data) : undefined });
+    }).catch(function () { throw new Error(DjinjaApp.say('No internet')); }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (r.status === 401 && token && path !== 'login') { signedOut(); throw new Error(t('Please sign in again')); }
-        if (!r.ok) throw new Error(t(j.error || 'Something went wrong'));
-        return j;
+        if (r.ok) return j;
+        var e = new Error(t(j.error || 'Something went wrong')); e.need = j.need;
+        if (j.need && !quiet) { $('#dlg').close(); DjinjaApp.need(j.need, j); }
+        throw e;
       });
     });
   }
+  function sorry(e) { if (!e.need) DjinjaApp.toast(e.message); }
+  // Every change goes through here: only the plan opens it.
+  function allowed() {
+    if (me && me.subscribed) return true;
+    $('#dlg').close(); DjinjaApp.need('pay'); return false;
+  }
+  function change(method, path, data) { if (allowed()) api(method, path, data).then(draw).catch(sorry); }
   function money(n) { return n == null ? t('no price') : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function day(n) { var d = new Date(); d.setDate(d.getDate() + (n || 0)); return d.toISOString().slice(0, 10); }
 
-  // ---------- the sample shop visitors see before they sign in. It is never sent anywhere.
-  // Built each time it is read, so it follows the chosen language.
-  function sample() { return {
-    // Neutral on purpose: 2DWeb is for any kind of business, so the sample names none.
-    name: t('Your business'),
-    items: [
-      { id: 1, ref: 'product-1', name: t('Your best seller'), cat: t('Products'), price: 49, desc: t('A short description your visitors read'), soldout: 0, active: 1 },
-      { id: 2, ref: 'product-2', name: t('A product that sold out'), cat: t('Products'), price: 29, soldout: 1, active: 1 },
-      { id: 3, ref: 'product-3', name: t('Another product'), cat: t('Products'), price: 15, soldout: 0, active: 1 },
-      { id: 4, ref: 'service-1', name: t('A service you offer'), cat: t('Services'), price: 120, soldout: 0, active: 1 },
-      { id: 5, ref: 'service-2', name: t('A booking or appointment'), cat: t('Services'), price: 60, soldout: 0, active: 1 },
-      { id: 6, ref: 'seasonal-1', name: t('A seasonal item, hidden for now'), cat: t('Seasonal'), price: 80, soldout: 0, active: 0 },
-    ],
-    promos: [
-      { id: 1, title: t('Launch offer'), text: t('Shown on your website while it is live'), discount_pct: 20, code: null, starts: day(-3), ends: day(10), active: 1 },
+  // ---------- the sample shop, for a member whose plan does not have 2DWeb. It is never sent anywhere.
+  // Built each time it is read, so it follows the chosen language. It names no kind of business on purpose.
+  var SAMPLE = {
+    items: function () { return { items: [
+      { id: 1, name: t('Your best seller'), cat: t('Products'), price: 49, desc: t('A short description your visitors read'), soldout: 0, active: 1 },
+      { id: 2, name: t('A product that sold out'), cat: t('Products'), price: 29, soldout: 1, active: 1 },
+      { id: 3, name: t('Another product'), cat: t('Products'), price: 15, soldout: 0, active: 1 },
+      { id: 4, name: t('A service you offer'), cat: t('Services'), price: 120, soldout: 0, active: 1 },
+      { id: 5, name: t('A booking or appointment'), cat: t('Services'), price: 60, soldout: 0, active: 1 },
+      { id: 6, name: t('A seasonal item, hidden for now'), cat: t('Seasonal'), price: 80, soldout: 0, active: 0 } ] }; },
+    promos: function () { return { today: day(0), promos: [
+      { id: 1, title: t('Launch offer'), text: t('Shown on your website while it is live'), discount_pct: 20, starts: day(-3), ends: day(10), active: 1 },
       { id: 2, title: t('Weekend sale'), text: t('Starts by itself on its first day'), discount_pct: 10, code: 'WEEKEND', starts: day(5), ends: day(7), active: 1 },
-      { id: 3, title: t('Last season'), text: t('Ended by itself after its last day'), discount_pct: 30, code: null, starts: day(-40), ends: day(-33), active: 1 },
-    ],
-    changes: [
-      { what: 'item changed', ref: 'product-2', at: day(0) + ' 09:12:04' },
-      { what: 'promotion added', ref: t('Weekend sale'), at: day(-1) + ' 17:40:31' },
-      { what: 'item changed', ref: 'product-1', at: day(-2) + ' 11:05:12' },
-      { what: 'item added', ref: 'service-2', at: day(-6) + ' 08:30:00' },
-      { what: 'item changed', ref: 'seasonal-1', at: day(-9) + ' 15:22:47' },
-    ],
-    orders: [
-      { id: 1, number: 41, customer: t('A walk-in customer'), table_no: '4', kind: 'dine_in', status: 'new', pay_status: 'unpaid', total: 94, items: [{ qty: 2, name: t('Your best seller') }, { qty: 1, name: t('Another product') }] },
-      { id: 2, number: 40, customer: t('A phone order'), table_no: '', kind: 'takeaway', status: 'preparing', pay_status: 'unpaid', total: 29, items: [{ qty: 1, name: t('A product that sold out') }] },
-      { id: 3, number: 39, customer: '', table_no: '2', kind: 'dine_in', status: 'ready', pay_status: 'paid', total: 49, items: [{ qty: 1, name: t('Your best seller') }] },
-      { id: 4, number: 38, customer: '', table_no: '1', kind: 'dine_in', status: 'served', pay_status: 'paid', total: 15, items: [{ qty: 1, name: t('Another product') }] },
-    ],
-    bookings: [
-      { id: 1, name: t('A booking from your website'), phone: '', party: 4, date: day(0), time: '19:30', status: 'pending' },
-      { id: 2, name: t('A confirmed table'), phone: '', party: 2, date: day(0), time: '20:00', status: 'confirmed' },
-      { id: 3, name: t('A seated table'), phone: '', party: 6, date: day(0), time: '13:00', status: 'seated' },
-    ],
-  }; }
-  // Every read goes through here: the owner's real data when signed in, the sample otherwise.
-  function load(kind) {
-    if (token) return api('GET', kind);
-    var S = sample();
-    if (kind === 'items') return Promise.resolve({ items: S.items });
-    if (kind === 'promos') return Promise.resolve({ promos: S.promos, today: day(0) });
-    if (kind === 'orders') return Promise.resolve({ orders: S.orders });
-    if (kind === 'bookings') return Promise.resolve({ bookings: S.bookings, today: day(0) });
-    return Promise.resolve({ changes: S.changes });
-  }
-  // Every change goes through here: only a signed-in owner may make one.
-  function allowed(why) {
-    if (token) return true;
-    openAuth(false, why || t('Sign in to make changes. The sample shop cannot be changed.'));
-    return false;
-  }
+      { id: 3, title: t('Last season'), text: t('Ended by itself after its last day'), discount_pct: 30, starts: day(-40), ends: day(-33), active: 1 } ] }; },
+    orders: function () { return { orders: [
+      { id: 1, number: 41, customer: t('A walk-in customer'), table_no: '4', status: 'new', pay_status: 'unpaid', total: 113, items: [{ qty: 2, name: t('Your best seller') }, { qty: 1, name: t('Another product') }] },
+      { id: 2, number: 40, customer: t('A phone order'), kind: 'takeaway', status: 'preparing', pay_status: 'unpaid', total: 29, items: [{ qty: 1, name: t('A product that sold out') }] },
+      { id: 3, number: 39, table_no: '2', status: 'ready', pay_status: 'paid', total: 49, items: [{ qty: 1, name: t('Your best seller') }] },
+      { id: 4, number: 38, table_no: '1', status: 'served', pay_status: 'paid', total: 15, items: [{ qty: 1, name: t('Another product') }] } ] }; },
+    bookings: function () { return { bookings: [
+      { id: 1, name: t('A booking from your website'), party: 4, date: day(0), time: '19:30', status: 'pending' },
+      { id: 2, name: t('A confirmed table'), party: 2, date: day(0), time: '20:00', status: 'confirmed' },
+      { id: 3, name: t('A seated table'), party: 6, date: day(0), time: '13:00', status: 'seated' } ] }; },
+    history: function () { return { changes: [
+      { what: 'item changed', ref: t('Your best seller'), at: day(0) + ' 09:12:04' }, { what: 'promotion added', ref: t('Weekend sale'), at: day(-1) + ' 17:40:31' },
+      { what: 'item added', ref: t('A booking or appointment'), at: day(-6) + ' 08:30:00' } ] }; },
+    site: function () { return { client: t('Your business'), items: SAMPLE.items().items.filter(function (i) { return i.active; }), promos: SAMPLE.promos().promos.slice(0, 1) }; }
+  };
+  function load(kind) { return !me ? Promise.resolve(SAMPLE[kind]()) : api('GET', kind === 'site' ? 'public/' + encodeURIComponent(me.slug) : kind); }
 
-  // ---------- sign in / out
-  function show(signed) {
-    $('#intro').classList.toggle('hide', signed); $('#guestBar').classList.toggle('hide', signed);
-    $('#inBtn').classList.toggle('hide', signed); $('#upBtn').classList.toggle('hide', signed);
-    $('#out').classList.toggle('hide', !signed); $('#who').classList.toggle('hide', !signed);
+  // ---------- a form in a box. Anyone may open one and see what it holds; saving needs the plan.
+  function form(title, fields, read, method, path, canDelete) {
+    var f = $('#dlgForm'), no = el('p', { class: 'dj-say no hide', role: 'alert' });
+    function send(m, d) {
+      if (allowed()) api(m, path, d).then(function () { $('#dlg').close(); draw(); }).catch(function (e) { if (e.need) return; no.textContent = e.message; no.classList.remove('hide'); });
+    }
+    f.onsubmit = function (e) { e.preventDefault(); send(method, read()); };
+    f.replaceChildren.apply(f, [el('h2', { class: 'dj-h2', text: t(title) })].concat(fields, no, el('div', { class: 'acts' }, [
+      el('button', { class: 'dj-cap gr', type: 'submit', text: t('Save') }), cap('quiet', t('Cancel'), function () { $('#dlg').close(); }),
+      canDelete && cap('ro', t('Delete'), function () { if (this.dataset.sure) return send('DELETE'); this.dataset.sure = '1'; this.textContent = t('Tap again to delete'); }) ])));
+    $('#dlg').showModal();
   }
-  function openAuth(signup, why) {
-    if ($('#dlg').open) $('#dlg').close();
-    $('#authWhy').textContent = why || ''; $('#authWhy').classList.toggle('hide', !why);
-    swap(signup ? 'signup' : 'login'); ['#lerr', '#serr', '#ferr', '#rerr'].forEach(function (s) { $(s).textContent = ''; });
-    if (!$('#auth').open) $('#auth').showModal();
-    (signup ? $('#sname') : ($('#lsite').value ? $('#lpw') : $('#lsite'))).focus();
+  function field(id, label, value, attrs, tag) {
+    var i = el(tag || 'input', Object.assign({ id: id, class: 'dj-field' }, attrs || {})); i.value = value == null ? '' : value;
+    return el('div', {}, [el('label', { class: 'dj-lb', for: id, text: t(label) }), i]);
   }
-  // One of the four screens in the sign-in box: login, signup, forgot, reset.
-  function swap(screen) { ['login', 'signup', 'forgot', 'reset'].forEach(function (s) { $('#' + s).classList.toggle('hide', s !== screen); }); }
-  function signedIn(j) {
-    token = j.token; store.set('dw_token', token); store.set('dw_site', j.client.email);
-    $('#lpw').value = ''; $('#spw').value = '';
-    if ($('#auth').open) $('#auth').close();
-    start(j.client);
-  }
-  function signedOut() { token = null; store.set('dw_token', null); me = null; guest(); watchLive(); }
-  function start(c) { me = c; $('#whoName').textContent = c.name; $('#subBar').classList.toggle('hide', c.subscribed !== false); show(true); render(); watchLive(); }
-  function guest() { $('#subBar').classList.add('hide'); show(false); render(); }
-
-  $('#loginForm').addEventListener('submit', function (e) {
-    e.preventDefault(); $('#lerr').textContent = '';
-    api('POST', 'login', { email: $('#lsite').value.trim().toLowerCase(), password: $('#lpw').value }).then(signedIn)
-      .catch(function (er) { $('#lerr').textContent = er.message; });
-  });
-  $('#signupForm').addEventListener('submit', function (e) {
-    e.preventDefault(); $('#serr').textContent = '';
-    api('POST', 'signup', { name: $('#sname').value.trim(), email: $('#semail').value.trim().toLowerCase(), password: $('#spw').value }).then(signedIn)
-      .catch(function (er) { $('#serr').textContent = er.message; });
-  });
-  $('#toSignup').addEventListener('click', function (e) { e.preventDefault(); swap('signup'); $('#sname').focus(); });
-  $('#toLogin').addEventListener('click', function (e) { e.preventDefault(); swap('login'); $('#lsite').focus(); });
-  $('#toForgot').addEventListener('click', function (e) {
-    e.preventDefault(); $('#authWhy').classList.add('hide');
-    $('#femail').value = $('#lsite').value; $('#ferr').className = 'err'; $('#ferr').textContent = '';
-    swap('forgot'); $('#femail').focus();
-  });
-  document.querySelectorAll('[data-back]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); swap('login'); $('#lsite').focus(); }); });
-  $('#forgotForm').addEventListener('submit', function (e) {
-    e.preventDefault(); var m = $('#ferr'); m.className = 'err'; m.textContent = '';
-    var b = this.querySelector('button'); b.disabled = true;
-    api('POST', 'forgot', { email: $('#femail').value.trim().toLowerCase(), lang: I18N.lang })
-      .then(function () { m.className = 'err ok'; m.textContent = t('If that email has an account, a link is on its way. Check your inbox and spam folder.'); })
-      .catch(function (er) { m.textContent = er.message; })
-      .then(function () { b.disabled = false; });
-  });
-  var resetToken = null;
-  $('#resetForm').addEventListener('submit', function (e) {
-    e.preventDefault(); $('#rerr').textContent = '';
-    api('POST', 'reset', { token: resetToken, password: $('#rpw').value }).then(function (j) {
-      $('#rpw').value = ''; resetToken = null; signedIn(j); toast(t('Password changed. You are signed in.'));
-    }).catch(function (er) { $('#rerr').textContent = er.message; });
-  });
-  function toast(msg) {
-    var n = el('div', { class: 'dj-plate gr', role: 'status', style: 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;padding:12px 18px;max-width:92vw', text: msg });
-    document.body.appendChild(n); setTimeout(function () { n.remove(); }, 5000);
-  }
-  $('#authClose').addEventListener('click', function () { $('#auth').close(); });
-  $('#inBtn').addEventListener('click', function () { openAuth(false); });
-  $('#upBtn').addEventListener('click', function () { openAuth(true); });
-  document.querySelectorAll('[data-auth]').forEach(function (b) { b.addEventListener('click', function () { openAuth(b.getAttribute('data-auth') === 'up'); }); });
-  $('#out').addEventListener('click', function () { api('POST', 'logout').catch(function () {}).then(signedOut); });
-  // One Djinja-C login: off to djinja-c.com to sign in, and back here with the session.
-  document.querySelectorAll('[data-sso]').forEach(function (b) {
-    b.addEventListener('click', function () { location.href = 'https://djinja-c.com/auth.html?return=' + encodeURIComponent(location.origin + location.pathname); });
-  });
-  (function ssoArrival() {
-    var m = /[#&]djinja_token=([^&]+)/.exec(location.hash);
-    if (!m) return;
-    history.replaceState(null, '', location.pathname + location.search);   // the token never stays in the address bar
-    api('POST', 'sso', { token: decodeURIComponent(m[1]) }).then(signedIn)
-      .catch(function (er) { openAuth(false, er.message); });
-  })();
-
-  // ---------- tabs
-  document.querySelectorAll('.tab').forEach(function (b) {
-    b.addEventListener('click', function () {
-      tab = b.getAttribute('data-t');
-      document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
-      render(); watchLive();
-    });
-  });
-  function render() { ({ items: renderItems, promos: renderPromos, orders: renderOrders, bookings: renderBookings, site: renderSite, hist: renderHist, acct: renderAcct })[tab](); }
-  // The kitchen and the till need the board to update on its own: orders and bookings
-  // refresh every few seconds while that tab is open and nobody is mid-edit in a dialog.
-  var liveTimer = null;
-  function watchLive() {
-    if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
-    if (!token || (tab !== 'orders' && tab !== 'bookings')) return;
-    liveTimer = setInterval(function () { if (!$('#dlg').open) render(); }, 5000);
-  }
-  function fail(er) { $('#pane').replaceChildren(el('div', { class: 'empty', text: er.message })); }
+  function two(a, b) { return el('div', { class: 'two' }, [a, b]); }
+  function tick(id, label, on) { var i = el('input', { id: id, type: 'checkbox' }); i.checked = !!on; return el('label', { class: 'tick' }, [i, t(label)]); }
+  function val(id) { return $('#' + id).value; }
+  function on(id) { return $('#' + id).checked ? 1 : 0; }
 
   // ---------- products
-  function renderItems() {
-    load('items').then(function (j) {
-      var pane = $('#pane'); pane.replaceChildren();
-      pane.appendChild(el('button', { class: 'btn gr', style: 'width:100%;margin-bottom:14px', type: 'button', onclick: function () { itemForm(null); }, text: t('+ Add a product') }));
-      if (!j.items.length) pane.appendChild(el('div', { class: 'empty', text: t('No products yet. Add your first one.') }));
-      j.items.forEach(function (it) {
-        pane.appendChild(el('div', { class: 'row' + (it.active ? '' : ' off') }, [
-          el('div', { class: 'main' }, [
-            el('div', { class: 'nm', text: it.name }),
-            el('div', { class: 'sub' }, [(it.cat || t('No category')) + '  ', el('span', { class: 'price', text: money(it.price) })]),
-            it.soldout ? el('span', { class: 'state sold', text: t('Sold out') }) : (it.active ? null : el('span', { class: 'state', text: t('Hidden') })),
-          ]),
-          el('div', { class: 'acts' }, [
-            el('button', { class: 'btn sm or', type: 'button', text: it.soldout ? t('Back in stock') : t('Sold out'), onclick: function () { quick(it, { soldout: it.soldout ? 0 : 1 }); } }),
-            el('button', { class: 'btn sm', type: 'button', text: it.active ? t('Hide') : t('Show'), onclick: function () { quick(it, { active: it.active ? 0 : 1 }); } }),
-            el('button', { class: 'btn sm', type: 'button', text: t('Edit'), onclick: function () { itemForm(it); } }),
-          ]),
-        ]));
-      });
-    }).catch(fail);
-  }
-  function quick(it, patch) { if (!allowed()) return; api('PUT', 'items/' + it.id, patch).then(renderItems).catch(fail); }
-  function field(id, label, val, attrs, area) {
-    var i = el(area ? 'textarea' : 'input', Object.assign({ id: id, name: id }, attrs || {}));
-    i.value = val == null ? '' : val;
-    return [el('label', { for: id, text: label }), i];
-  }
-  // Anyone can open a form to see what it holds. Saving and deleting need a signed-in owner.
-  function openDlg(title, fields, onSave, onDelete) {
-    var f = $('#dlgForm'); f.replaceChildren(el('h2', { class: 'dj-h2', text: title }));
-    if (!token) f.appendChild(el('div', { class: 'banner', text: t('This is the sample shop. Sign in to save your own changes.') }));
-    fields.forEach(function (x) { [].concat(x).forEach(function (n) { f.appendChild(n); }); });
-    var err = el('div', { class: 'err', role: 'alert' }); f.appendChild(err);
-    var acts = el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin-top:8px' }, [
-      el('button', { class: 'btn gr', type: 'button', text: token ? t('Save') : t('Sign in to save'), onclick: function () { if (allowed(t('Sign in to save. The sample shop cannot be changed.'))) onSave(err); } }),
-      el('button', { class: 'btn', type: 'button', text: t('Cancel'), onclick: function () { $('#dlg').close(); } }),
-    ]);
-    if (onDelete) acts.appendChild(el('button', { class: 'btn ro', type: 'button', style: 'margin-left:auto', text: t('Delete'), onclick: function () {
-      if (!allowed(t('Sign in to delete. The sample shop cannot be changed.'))) return;
-      if (this.getAttribute('data-sure')) return onDelete(err);
-      this.setAttribute('data-sure', '1'); this.textContent = t('Tap again to delete');
-    } }));
-    f.appendChild(acts); $('#dlg').showModal();
-  }
-  function chk(id, label, on) { var i = el('input', { id: id, type: 'checkbox' }); i.checked = !!on; return el('label', { class: 'chk', for: id }, [i, label]); }
   function itemForm(it) {
-    var v = it || { active: 1, soldout: 0 };
-    openDlg(it ? t('Edit product') : t('New product'), [
-      field('f_name', t('Name'), v.name, { maxlength: 120 }),
-      el('div', { class: 'two' }, [el('div', {}, field('f_price', t('Price'), v.price, { inputmode: 'numeric' })), el('div', {}, field('f_cat', t('Category'), v.cat, { maxlength: 60 }))]),
-      field('f_desc', t('Description'), v.desc, { maxlength: 600 }, true),
-      field('f_img', t('Photo link (https://...)'), v.img, { inputmode: 'url', autocapitalize: 'none' }),
-      chk('f_sold', t('Sold out right now'), v.soldout), chk('f_act', t('Show on my website'), v.active),
-    ], function (err) {
-      var d = { name: $('#f_name').value, price: $('#f_price').value, cat: $('#f_cat').value, desc: $('#f_desc').value, img: $('#f_img').value, soldout: $('#f_sold').checked ? 1 : 0, active: $('#f_act').checked ? 1 : 0 };
-      api(it ? 'PUT' : 'POST', it ? 'items/' + it.id : 'items', d).then(function () { $('#dlg').close(); renderItems(); }).catch(function (e) { err.textContent = e.message; });
-    }, it && function (err) { api('DELETE', 'items/' + it.id).then(function () { $('#dlg').close(); renderItems(); }).catch(function (e) { err.textContent = e.message; }); });
+    var v = it || { active: 1 };
+    form(it ? 'Edit product' : 'New product', [
+      field('f_name', 'Name', v.name, { maxlength: 120 }),
+      two(field('f_price', 'Price', v.price, { inputmode: 'numeric' }), field('f_cat', 'Category', v.cat, { maxlength: 60 })),
+      field('f_desc', 'Description', v.desc, { maxlength: 600 }, 'textarea'),
+      field('f_img', 'Photo link (https://...)', v.img, { inputmode: 'url', autocapitalize: 'none' }),
+      tick('f_sold', 'Sold out right now', v.soldout), tick('f_act', 'Show on my website', v.active)
+    ], function () { return { name: val('f_name'), price: val('f_price'), cat: val('f_cat'), desc: val('f_desc'), img: val('f_img'), soldout: on('f_sold'), active: on('f_act') }; },
+    it ? 'PUT' : 'POST', it ? 'items/' + it.id : 'items', !!it);
   }
-
   // ---------- promotions
   function promoState(p, today) {
-    if (!p.active) return [t('Off'), '', 'off'];
-    if (p.ends && p.ends < today) return [t('Ended'), '', 'ended'];
-    if (p.starts && p.starts > today) return [t('Starts {d}', { d: p.starts }), 'soon', 'soon'];
-    return [t('Live now'), 'live', 'live'];
-  }
-  function renderPromos() {
-    load('promos').then(function (j) {
-      var pane = $('#pane'); pane.replaceChildren();
-      pane.appendChild(el('button', { class: 'btn gr', style: 'width:100%;margin-bottom:14px', type: 'button', onclick: function () { promoForm(null); }, text: t('+ Add a promotion') }));
-      pane.appendChild(el('p', { class: 'note', text: t('A promotion appears on your website from its first day and disappears by itself after its last day.') }));
-      if (!j.promos.length) pane.appendChild(el('div', { class: 'empty', text: t('No promotions yet.') }));
-      j.promos.forEach(function (p) {
-        var s = promoState(p, j.today);
-        var when = (p.starts || p.ends) ? t('{a} to {b}', { a: p.starts || t('now'), b: p.ends || t('no end') }) : t('No dates');
-        pane.appendChild(el('div', { class: 'row' + (s[2] === 'ended' || s[2] === 'off' ? ' off' : '') }, [
-          el('div', { class: 'main' }, [
-            el('div', { class: 'nm', text: p.title }),
-            el('div', { class: 'sub', text: [p.discount_pct != null ? t('{n}% off', { n: p.discount_pct }) : '', p.code ? t('code {c}', { c: p.code }) : '', when].filter(Boolean).join('  |  ') }),
-            el('span', { class: 'state ' + s[1], text: s[0] }),
-          ]),
-          el('div', { class: 'acts' }, [
-            el('button', { class: 'btn sm', type: 'button', text: p.active ? t('Turn off') : t('Turn on'), onclick: function () { if (allowed()) api('PUT', 'promos/' + p.id, { active: p.active ? 0 : 1 }).then(renderPromos).catch(fail); } }),
-            el('button', { class: 'btn sm', type: 'button', text: t('Edit'), onclick: function () { promoForm(p); } }),
-          ]),
-        ]));
-      });
-    }).catch(fail);
+    return !p.active ? ['', 'Off'] : p.ends && p.ends < today ? ['', 'Ended'] : p.starts && p.starts > today ? ['cy', 'Starts {d}'] : ['gr', 'Live now'];
   }
   function promoForm(p) {
     var v = p || { active: 1 };
-    openDlg(p ? t('Edit promotion') : t('New promotion'), [
-      field('p_title', t('Title'), v.title, { maxlength: 120 }),
-      field('p_text', t('Message for visitors'), v.text, { maxlength: 600 }, true),
-      el('div', { class: 'two' }, [el('div', {}, field('p_pct', t('Discount %'), v.discount_pct, { inputmode: 'numeric' })), el('div', {}, field('p_code', t('Promo code'), v.code, { maxlength: 30, autocapitalize: 'characters' }))]),
-      el('div', { class: 'two' }, [el('div', {}, field('p_from', t('First day'), v.starts, { type: 'date' })), el('div', {}, field('p_to', t('Last day'), v.ends, { type: 'date' }))]),
-      chk('p_act', t('Turned on'), v.active),
-    ], function (err) {
-      var d = { title: $('#p_title').value, text: $('#p_text').value, discount_pct: $('#p_pct').value, code: $('#p_code').value, starts: $('#p_from').value, ends: $('#p_to').value, active: $('#p_act').checked ? 1 : 0 };
-      api(p ? 'PUT' : 'POST', p ? 'promos/' + p.id : 'promos', d).then(function () { $('#dlg').close(); renderPromos(); }).catch(function (e) { err.textContent = e.message; });
-    }, p && function (err) { api('DELETE', 'promos/' + p.id).then(function () { $('#dlg').close(); renderPromos(); }).catch(function (e) { err.textContent = e.message; }); });
+    form(p ? 'Edit promotion' : 'New promotion', [
+      field('p_title', 'Title', v.title, { maxlength: 120 }), field('p_text', 'Message for visitors', v.text, { maxlength: 600 }, 'textarea'),
+      two(field('p_pct', 'Discount %', v.discount_pct, { inputmode: 'numeric' }), field('p_code', 'Promo code', v.code, { maxlength: 30, autocapitalize: 'characters' })),
+      two(field('p_from', 'First day', v.starts, { type: 'date' }), field('p_to', 'Last day', v.ends, { type: 'date' })), tick('p_act', 'Turned on', v.active)
+    ], function () { return { title: val('p_title'), text: val('p_text'), discount_pct: val('p_pct'), code: val('p_code'), starts: val('p_from'), ends: val('p_to'), active: on('p_act') }; },
+    p ? 'PUT' : 'POST', p ? 'promos/' + p.id : 'promos', !!p);
   }
-
   // ---------- orders: the kitchen and the till, in one board
-  var ORDER_KIND_T = { dine_in: 'Dine in', takeaway: 'Takeaway', delivery: 'Delivery' };
-  var ORDER_STATUS_T = { new: 'New', preparing: 'Preparing', ready: 'Ready', served: 'Served', cancelled: 'Cancelled' };
-  function orderLine(o) { return (o.items || []).map(function (it) { return it.qty + 'x ' + it.name; }).join(', '); }
-  function orderItemsEditor() {
-    var rows = [], wrap = el('div', { id: 'ordItemsWrap' });
-    function addRow() {
-      var nameI = el('input', { placeholder: t('Item name'), 'aria-label': t('Item name') });
-      var qtyI = el('input', { type: 'number', min: '1', inputmode: 'numeric', style: 'width:64px', 'aria-label': t('Quantity') }); qtyI.value = 1;
-      var priceI = el('input', { inputmode: 'numeric', style: 'width:100px', placeholder: t('Price'), 'aria-label': t('Price') });
-      var rowEl = el('div', { style: 'display:flex;gap:8px;margin-bottom:8px;align-items:center' }, [nameI, qtyI, priceI,
-        el('button', { class: 'btn sm ro', type: 'button', text: '✕', onclick: function () { wrap.removeChild(rowEl); rows = rows.filter(function (r) { return r !== rowEl; }); } })]);
-      rowEl._in = { nameI: nameI, qtyI: qtyI, priceI: priceI };
-      wrap.appendChild(rowEl); rows.push(rowEl);
-    }
-    addRow();
-    return { node: el('div', {}, [el('label', { text: t('Items') }), wrap,
-      el('button', { class: 'btn sm', type: 'button', text: t('+ Add item'), style: 'margin-bottom:6px', onclick: function () { addRow(); } })]),
-      getItems: function () { return rows.map(function (r) { return { name: r._in.nameI.value.trim(), qty: r._in.qtyI.value, price: r._in.priceI.value === '' ? null : r._in.priceI.value }; }).filter(function (it) { return it.name; }); } };
-  }
+  var KIND = { dine_in: 'Dine in', takeaway: 'Takeaway', delivery: 'Delivery' };
+  var ORDER = { new: 'New', preparing: 'Preparing', ready: 'Ready', served: 'Served', cancelled: 'Cancelled' }, NEXT = { new: ['preparing', 'Start preparing'], preparing: ['ready', 'Mark ready'], ready: ['served', 'Mark served'] };
   function orderForm() {
-    var itemsEd = orderItemsEditor();
-    var kindSel = el('select', { id: 'o_kind' }, Object.keys(ORDER_KIND_T).map(function (k) { return el('option', { value: k, text: t(ORDER_KIND_T[k]) }); }));
-    openDlg(t('New order'), [
-      field('o_cust', t('Customer'), '', { maxlength: 120 }),
-      el('div', { class: 'two' }, [el('div', {}, field('o_phone', t('Phone'), '', { inputmode: 'tel', maxlength: 40 })), el('div', {}, field('o_table', t('Table number'), '', { maxlength: 20 }))]),
-      [el('label', { for: 'o_kind', text: t('Order type') }), kindSel],
-      itemsEd.node,
-      field('o_note', t('Note'), '', { maxlength: 300 }, true),
-    ], function (err) {
-      var items = itemsEd.getItems();
-      if (!items.length) { err.textContent = t('At least one item is required'); return; }
-      var d = { customer: $('#o_cust').value, phone: $('#o_phone').value, table_no: $('#o_table').value, kind: kindSel.value, note: $('#o_note').value, items: items };
-      api('POST', 'orders', d).then(function () { $('#dlg').close(); renderOrders(); }).catch(function (e) { err.textContent = e.message; });
-    });
+    var ticket = el('div'), kind = field('o_kind', 'Order type', null, {}, 'select');
+    Object.keys(KIND).forEach(function (k) { kind.lastChild.append(el('option', { value: k, text: t(KIND[k]) })); }); kind.lastChild.value = 'dine_in';
+    function row() {
+      var one = function (cls, label, value, mode) { var i = el('input', { class: 'dj-field ' + cls, placeholder: t(label), 'aria-label': t(label), inputmode: mode }); i.value = value; return i; };
+      var r = el('div', { class: 'ticket' }, [one('n', 'Item name', '', 'text'), one('q', 'Quantity', 1, 'numeric'), one('p', 'Price', '', 'numeric'), cap('sm ro', '✕', function () { r.remove(); })]);
+      r.lastChild.setAttribute('aria-label', t('Delete')); ticket.append(r);
+    }
+    row();
+    form('New order', [ field('o_cust', 'Customer', '', { maxlength: 120 }),
+      two(field('o_phone', 'Phone', '', { inputmode: 'tel', maxlength: 40 }), field('o_table', 'Table number', '', { maxlength: 20 })), kind,
+      el('div', { class: 'dj-lb', text: t('Items') }), ticket, cap('sm cy', t('+ Add item'), row), field('o_note', 'Note', '', { maxlength: 300 }, 'textarea')
+    ], function () {
+      var items = Array.from(ticket.children, function (r) { var i = r.querySelectorAll('input'); return { name: i[0].value.trim(), qty: i[1].value, price: i[2].value }; }).filter(function (i) { return i.name; });
+      return { customer: val('o_cust'), phone: val('o_phone'), table_no: val('o_table'), kind: val('o_kind'), note: val('o_note'), items: items };
+    }, 'POST', 'orders');
   }
-  function orderPatch(o, patch) { if (!allowed()) return; api('PUT', 'orders/' + o.id, patch).then(renderOrders).catch(fail); }
-  function renderOrders() {
-    load('orders').then(function (j) {
-      var pane = $('#pane'); pane.replaceChildren();
-      pane.appendChild(el('button', { class: 'btn gr', style: 'width:100%;margin-bottom:14px', type: 'button', onclick: orderForm, text: t('+ Add an order') }));
-      pane.appendChild(el('p', { class: 'note', text: t('Orders from your website and orders you add yourself. The kitchen and the till, in one place.') }));
-      var orders = j.orders || [];
-      if (!orders.length) pane.appendChild(el('div', { class: 'empty', text: t('No orders yet.') }));
-      orders.forEach(function (o) {
-        var acts = [];
-        if (o.status === 'new') acts.push(el('button', { class: 'btn sm gr', type: 'button', text: t('Start preparing'), onclick: function () { orderPatch(o, { status: 'preparing' }); } }));
-        if (o.status === 'preparing') acts.push(el('button', { class: 'btn sm gr', type: 'button', text: t('Mark ready'), onclick: function () { orderPatch(o, { status: 'ready' }); } }));
-        if (o.status === 'ready') acts.push(el('button', { class: 'btn sm gr', type: 'button', text: t('Mark served'), onclick: function () { orderPatch(o, { status: 'served' }); } }));
-        if (o.pay_status !== 'paid' && o.status !== 'cancelled') acts.push(el('button', { class: 'btn sm or', type: 'button', text: t('Mark paid'), onclick: function () { orderPatch(o, { pay_status: 'paid' }); } }));
-        if (o.status !== 'served' && o.status !== 'cancelled') acts.push(el('button', { class: 'btn sm ro', type: 'button', text: t('Cancel order'), onclick: function () { if (allowed()) api('DELETE', 'orders/' + o.id).then(renderOrders).catch(fail); } }));
-        var sub = orderLine(o) + (o.total != null ? '  ' + money(o.total) : '');
-        pane.appendChild(el('div', { class: 'row' + (o.status === 'cancelled' ? ' off' : '') }, [
-          el('div', { class: 'main' }, [
-            el('div', { class: 'nm', text: t('Order #{n}', { n: o.number }) + (o.customer ? '  ' + o.customer : '') + (o.table_no ? '  ' + o.table_no : '') }),
-            el('div', { class: 'sub', text: sub }),
-            el('span', { class: 'state ' + (o.status === 'served' ? 'live' : (o.status === 'cancelled' ? '' : 'soon')), text: t(ORDER_STATUS_T[o.status] || o.status) }),
-            ' ',
-            el('span', { class: 'state ' + (o.pay_status === 'paid' ? 'live' : 'sold'), text: t(o.pay_status === 'paid' ? 'Paid' : 'Unpaid') }),
-          ]),
-          el('div', { class: 'acts' }, acts),
-        ]));
-      });
-    }).catch(fail);
-  }
-
   // ---------- bookings: tables and appointments
-  var BOOKING_STATUS_T = { pending: 'Pending', confirmed: 'Confirmed', seated: 'Seated', cancelled: 'Cancelled', no_show: 'No-show' };
-  function bookingForm(bk) {
-    var v = bk || {};
-    openDlg(bk ? t('Edit booking') : t('New booking'), [
-      field('bk_name', t('Name'), v.name, { maxlength: 120 }),
-      field('bk_phone', t('Phone'), v.phone, { inputmode: 'tel', maxlength: 40 }),
-      el('div', { class: 'two' }, [el('div', {}, field('bk_date', t('Date'), v.date, { type: 'date' })), el('div', {}, field('bk_time', t('Time'), v.time, { type: 'time' }))]),
-      field('bk_party', t('Party size'), v.party, { inputmode: 'numeric' }),
-      field('bk_note', t('Note'), v.note, { maxlength: 300 }, true),
-    ], function (err) {
-      var d = { name: $('#bk_name').value, phone: $('#bk_phone').value, date: $('#bk_date').value, time: $('#bk_time').value, party: $('#bk_party').value, note: $('#bk_note').value };
-      api(bk ? 'PUT' : 'POST', bk ? 'bookings/' + bk.id : 'bookings', d).then(function () { $('#dlg').close(); renderBookings(); }).catch(function (e) { err.textContent = e.message; });
-    }, bk && function (err) { api('DELETE', 'bookings/' + bk.id).then(function () { $('#dlg').close(); renderBookings(); }).catch(function (e) { err.textContent = e.message; }); });
-  }
-  function bookingPatch(bk, patch) { if (!allowed()) return; api('PUT', 'bookings/' + bk.id, patch).then(renderBookings).catch(fail); }
-  function renderBookings() {
-    load('bookings').then(function (j) {
-      var pane = $('#pane'); pane.replaceChildren();
-      pane.appendChild(el('button', { class: 'btn gr', style: 'width:100%;margin-bottom:14px', type: 'button', onclick: function () { bookingForm(null); }, text: t('+ Add a booking') }));
-      pane.appendChild(el('p', { class: 'note', text: t('Table and appointment bookings, soonest first.') }));
-      var rows = j.bookings || [];
-      if (!rows.length) pane.appendChild(el('div', { class: 'empty', text: t('No bookings yet.') }));
-      rows.forEach(function (bk) {
-        var acts = [];
-        if (bk.status === 'pending') acts.push(el('button', { class: 'btn sm gr', type: 'button', text: t('Confirm'), onclick: function () { bookingPatch(bk, { status: 'confirmed' }); } }));
-        if (bk.status === 'pending' || bk.status === 'confirmed') acts.push(el('button', { class: 'btn sm gr', type: 'button', text: t('Seat'), onclick: function () { bookingPatch(bk, { status: 'seated' }); } }));
-        if (bk.status !== 'seated' && bk.status !== 'cancelled' && bk.status !== 'no_show') acts.push(el('button', { class: 'btn sm or', type: 'button', text: t('Mark no-show'), onclick: function () { bookingPatch(bk, { status: 'no_show' }); } }));
-        acts.push(el('button', { class: 'btn sm', type: 'button', text: t('Edit'), onclick: function () { bookingForm(bk); } }));
-        pane.appendChild(el('div', { class: 'row' + (bk.status === 'cancelled' || bk.status === 'no_show' ? ' off' : '') }, [
-          el('div', { class: 'main' }, [
-            el('div', { class: 'nm', text: bk.date + '  ' + bk.time + '  ' + bk.name + (bk.party ? '  (' + bk.party + ')' : '') }),
-            bk.phone ? el('div', { class: 'sub', text: bk.phone }) : null,
-            el('span', { class: 'state ' + (bk.status === 'seated' ? 'live' : (bk.status === 'cancelled' || bk.status === 'no_show' ? '' : 'soon')), text: t(BOOKING_STATUS_T[bk.status] || bk.status) }),
-          ]),
-          el('div', { class: 'acts' }, acts),
-        ]));
-      });
-    }).catch(fail);
+  var BOOKING = { pending: 'Pending', confirmed: 'Confirmed', seated: 'Seated', cancelled: 'Cancelled', no_show: 'No-show' };
+  function bookingForm(b) {
+    var v = b || {};
+    form(b ? 'Edit booking' : 'New booking', [ field('b_name', 'Name', v.name, { maxlength: 120 }), field('b_phone', 'Phone', v.phone, { inputmode: 'tel', maxlength: 40 }),
+      two(field('b_date', 'Date', v.date, { type: 'date' }), field('b_time', 'Time', v.time, { type: 'time' })), field('b_party', 'Party size', v.party, { inputmode: 'numeric' }), field('b_note', 'Note', v.note, { maxlength: 300 }, 'textarea')
+    ], function () { return { name: val('b_name'), phone: val('b_phone'), date: val('b_date'), time: val('b_time'), party: val('b_party'), note: val('b_note') }; },
+    b ? 'PUT' : 'POST', b ? 'bookings/' + b.id : 'bookings', !!b);
   }
 
-  // ---------- my website: exactly what visitors get right now (the public feed)
-  function renderSite() {
-    var feed = token && me && me.slug
-      ? api('GET', 'public/' + encodeURIComponent(me.slug))
-      : Promise.resolve((function (S) { return {
-        client: S.name,
-        items: S.items.filter(function (i) { return i.active; }),
-        promos: S.promos.filter(function (p) { return promoState(p, day(0))[1] === 'live'; }),
-      }; })(sample()));
-    feed.then(function (j) {
-      var pane = $('#pane'); pane.replaceChildren();
-      pane.appendChild(el('p', { class: 'note', text: t('This is what your website shows visitors right now. Hidden products, ended promotions and promotions that have not started are left out.') }));
-      var body = el('div', { class: 'body' }, [el('h3', { text: j.client })]);
-      j.promos.forEach(function (p) {
-        body.appendChild(el('div', { class: 'banner' }, [el('b', { text: p.title }), p.text ? '  ' + p.text : '', p.code ? '  ' + t('Code {c}', { c: p.code }) : '']));
-      });
-      if (!j.items.length) body.appendChild(el('div', { class: 'empty', text: t('Nothing on your website yet. Add a product and it appears here.') }));
-      var other = t('Other');
-      var cats = {}; j.items.forEach(function (i) { (cats[i.cat || other] = cats[i.cat || other] || []).push(i); });
+  // ---------- the six screens
+  var VIEW = {
+    items: function (j) {
+      return [top('Products', '+ Add a product', function () { itemForm(); }), lines(j.items.map(function (it) {
+        return line(it.name, [(it.cat || t('No category')) + '  ', el('span', { class: 'price', text: money(it.price) })], it.soldout ? [pill('or', t('Sold out'))] : it.active ? null : [pill('', t('Hidden'))], [
+          cap('sm or', t(it.soldout ? 'Back in stock' : 'Sold out'), function () { change('PUT', 'items/' + it.id, { soldout: it.soldout ? 0 : 1 }); }),
+          cap('sm cy', t(it.active ? 'Hide' : 'Show'), function () { change('PUT', 'items/' + it.id, { active: it.active ? 0 : 1 }); }), cap('sm cy', t('Edit'), function () { itemForm(it); }) ], !it.active);
+      }), 'No products yet. Add your first one.')];
+    },
+    promos: function (j) {
+      return [top('Promotions', '+ Add a promotion', function () { promoForm(); }), note(t('A promotion appears on your website from its first day and disappears by itself after its last day.')), lines(j.promos.map(function (p) {
+        var s = promoState(p, j.today), when = p.starts || p.ends ? t('{a} to {b}', { a: p.starts || t('now'), b: p.ends || t('no end') }) : t('No dates');
+        return line(p.title, [[p.discount_pct != null ? t('{n}% off', { n: p.discount_pct }) : '', p.code ? t('code {c}', { c: p.code }) : '', when].filter(Boolean).join('  |  ')], [pill(s[0], t(s[1], { d: p.starts }))], [
+          cap('sm or', t(p.active ? 'Turn off' : 'Turn on'), function () { change('PUT', 'promos/' + p.id, { active: p.active ? 0 : 1 }); }), cap('sm cy', t('Edit'), function () { promoForm(p); }) ], !s[0]);
+      }), 'No promotions yet.')];
+    },
+    orders: function (j) {
+      return [top('Orders', '+ Add an order', orderForm), note(t('Orders from your website and orders you add yourself. The kitchen and the till, in one place.')), lines(j.orders.map(function (o) {
+        var next = NEXT[o.status], over = o.status === 'cancelled', what = (o.items || []).map(function (i) { return i.qty + 'x ' + i.name; }).join(', ');
+        var more = [o.phone, o.note && t('Note') + ': ' + o.note].filter(Boolean).join('  ');
+        return line([t('Order #{n}', { n: o.number }), o.customer].filter(Boolean).join('  '), [what + (o.total != null ? '  ' : ''), o.total != null && el('span', { class: 'price', text: money(o.total) }), more && '\n' + more],
+          [o.table_no ? pill('', t('Table number') + ' ' + o.table_no) : o.kind && o.kind !== 'dine_in' && pill('', t(KIND[o.kind])), pill(o.status === 'served' ? 'gr' : over ? '' : 'cy', t(ORDER[o.status])), pill(o.pay_status === 'paid' ? 'gr' : 'or', t(o.pay_status === 'paid' ? 'Paid' : 'Unpaid'))], [
+          next && cap('sm gr', t(next[1]), function () { change('PUT', 'orders/' + o.id, { status: next[0] }); }),
+          o.pay_status !== 'paid' && !over && cap('sm or', t('Mark paid'), function () { change('PUT', 'orders/' + o.id, { pay_status: 'paid' }); }),
+          next && cap('sm ro', t('Cancel order'), function () { change('DELETE', 'orders/' + o.id); }) ], over);
+      }), 'No orders yet.')];
+    },
+    bookings: function (j) {
+      return [top('Bookings', '+ Add a booking', function () { bookingForm(); }), note(t('Table and appointment bookings, soonest first.')), lines(j.bookings.map(function (b) {
+        var set = function (s) { return function () { change('PUT', 'bookings/' + b.id, { status: s }); }; }, over = b.status === 'cancelled' || b.status === 'no_show', open = b.status === 'pending' || b.status === 'confirmed';
+        return line([b.date, b.time, b.name, b.party ? '(' + b.party + ')' : ''].filter(Boolean).join('  '), (b.phone || b.note) && [[b.phone, b.note && t('Note') + ': ' + b.note].filter(Boolean).join('  ')], [pill(b.status === 'seated' ? 'gr' : over ? '' : 'cy', t(BOOKING[b.status]))], [
+          b.status === 'pending' && cap('sm gr', t('Confirm'), set('confirmed')), open && cap('sm gr', t('Seat'), set('seated')), open && cap('sm or', t('Mark no-show'), set('no_show')), cap('sm cy', t('Edit'), function () { bookingForm(b); }) ], over);
+      }), 'No bookings yet.')];
+    },
+    // exactly what visitors get right now: the same address the client's website reads
+    site: function (j) {
+      var cats = {}, feed = me && location.origin + '/api/public/' + me.slug, inside = [el('h3', { text: j.client })];
+      j.promos.forEach(function (p) { inside.push(el('div', { class: 'offer' }, [el('b', { text: p.title }), p.text ? '  ' + p.text : '', p.code ? '  ' + t('Code {c}', { c: p.code }) : ''])); });
+      j.items.forEach(function (i) { var c = i.cat || t('Other'); (cats[c] = cats[c] || []).push(i); });
       Object.keys(cats).forEach(function (c) {
-        body.appendChild(el('div', { class: 'cat', text: c }));
-        cats[c].forEach(function (i) {
-          body.appendChild(el('div', { class: 'dish' + (i.soldout ? ' sold' : '') }, [
-            el('span', { class: 'nm', text: i.name + (i.soldout ? '  ' + t('(sold out)') : '') }), el('span', { class: 'price', text: money(i.price) })]));
-        });
+        inside.push(el('div', { class: 'cat', text: c }));
+        cats[c].forEach(function (i) { inside.push(el('div', { class: 'dish' + (i.soldout ? ' sold' : '') }, [el('span', { class: 'n', text: i.name + (i.soldout ? '  ' + t('(sold out)') : '') }), el('span', { class: 'price', text: money(i.price) })])); });
       });
-      var addr = token && me ? location.origin + '/api/public/' + me.slug : 'yourbusiness.com';
-      pane.appendChild(el('div', { class: 'site' }, [el('div', { class: 'top' }, [el('i'), el('i'), el('i'), ' ' + (token ? me.name : 'yourbusiness.com')]), body]));
-      if (token && me) pane.appendChild(el('p', { class: 'note', style: 'margin-top:12px' }, [t('Your website reads its data from '), el('a', { class: 'lk', href: addr, target: '_blank', rel: 'noopener', text: addr })]));
-    }).catch(fail);
+      if (!j.items.length) inside.push(note(t('Nothing on your website yet. Add a product and it appears here.')));
+      return [top('My website'), note(t('This is what your website shows visitors right now. Hidden products, ended promotions and promotions that have not started are left out.')),
+        box([el('div', { class: 'bar' }, [el('i'), el('i'), el('i'), ' ' + (me ? me.name : 'yourbusiness.com')]), el('div', { class: 'in' }, inside)], 'site'),
+        me && box([nameForm('Save'), el('p', { class: 'dj-note', style: 'margin-top:14px' }, [t('Your website reads its data from '), el('a', { class: 'dj-a', href: feed, target: '_blank', rel: 'noopener', text: feed })])])];
+    },
+    history: function (j) {
+      return [top('History'), note(t('Everything that was changed, newest first.')), lines(j.changes.map(function (c) { return line(t(c.what) + (c.ref ? ': ' + c.ref : ''), [c.at + ' UTC']); }), 'No changes yet.')];
+    }
+  };
+  // the business name makes the site on the first visit, and can be changed later in My website
+  function nameForm(button) {
+    var i = el('input', { class: 'dj-field', id: 'biz', maxlength: 120, autocomplete: 'organization', placeholder: t('Your business name') }); i.value = me ? me.name : '';
+    var f = el('form', { onsubmit: function (e) {
+      e.preventDefault(); if (me && !allowed()) return;
+      api('PUT', 'me', { name: i.value, tz_hours: -new Date().getTimezoneOffset() / 60 }).then(function (j) { var first = !me; me = j; DjinjaApp.toast(t('Saved')); go(first ? 'items' : view); }).catch(sorry);
+    } }, [el('label', { class: 'dj-lb', for: 'biz', text: t('Business name') }), el('div', { class: 'line' }, [i, el('button', { class: 'dj-cap gr', type: 'submit', text: t(button) })])]);
+    return f;
   }
 
-  // ---------- history + account
-  function renderHist() {
-    load('history').then(function (j) {
-      var pane = $('#pane'); pane.replaceChildren(el('p', { class: 'note', text: t('Everything that was changed, newest first.') }));
-      if (!j.changes.length) pane.appendChild(el('div', { class: 'empty', text: t('No changes yet.') }));
-      j.changes.forEach(function (c) { pane.appendChild(el('div', { class: 'hist' }, [el('time', { text: c.at + ' UTC  ' }), t(c.what) + (c.ref ? ': ' + c.ref : '')])); });
-    }).catch(fail);
+  // ---------- drawing. The kitchen's board asks again every five seconds; the page changes only when the answer does.
+  function strip() {
+    if (me && me.subscribed) return '';
+    var b = me ? [t('Your 2DWeb subscription is not active.'), t('You can look around, but changes need a 2DWeb subscription.')] : [t('This is a sample shop.'), t('Look at everything 2DWeb does. To change something you need the plan.')];
+    return el('div', { class: 'dj-say strip' }, [el('span', {}, [el('strong', { text: b[0] }), ' ' + b[1]]), cap('sm gr', DjinjaApp.say('See the plans'), allowed)]);
   }
-  function renderAcct() {
-    var pane = $('#pane'); pane.replaceChildren();
-    var who = el('div', { class: 'dj-plate or' }, [el('h2', { class: 'dj-h2', text: t('My account') })]);
-    var whoLine = el('p', { class: 'note', text: token ? ((me && me.email) || '') : t('You are not signed in. Your account holds your email, your plan and your password.') });
-    var payLine = el('p', { class: 'note', text: token ? '' : t('Your plan and payments are linked to the email of your Djinja-C account.') });
-    who.appendChild(whoLine); who.appendChild(payLine);
-    if (!token) who.appendChild(el('div', { class: 'cta', style: 'margin-top:10px' }, [
-      el('button', { class: 'btn gr', type: 'button', text: t('Create account'), onclick: function () { openAuth(true); } }),
-      el('button', { class: 'btn', type: 'button', text: t('Sign in'), onclick: function () { openAuth(false); } })]));
-    pane.appendChild(who);
-    if (token) api('GET', 'me').then(function (m) {
-      whoLine.textContent = t('Signed in as {e} (your Djinja-C account email)', { e: m.email });
-      payLine.textContent = m.paid_until ? t('Plan: {p}, paid until {d}', { p: m.plan || t('active'), d: m.paid_until }) : t('Payment status: not linked yet');
-    }).catch(function () {});
-    var plate = el('div', { class: 'dj-plate cy', style: 'margin-top:14px' }, [el('h2', { class: 'dj-h2', text: t('Change my password') })]);
-    [].concat(field('a_cur', t('Current password'), '', { type: 'password', autocomplete: 'current-password' }), field('a_new', t('New password (at least 8 characters)'), '', { type: 'password', autocomplete: 'new-password' })).forEach(function (n) { plate.appendChild(n); });
-    var msg = el('div', { class: 'err', role: 'status' });
-    plate.appendChild(msg);
-    plate.appendChild(el('button', { class: 'btn gr', type: 'button', style: 'margin-top:8px', text: token ? t('Save password') : t('Sign in to change it'), onclick: function () {
-      if (!allowed(t('Sign in to change your password.'))) return;
-      msg.className = 'err'; msg.textContent = '';
-      api('POST', 'password', { current: $('#a_cur').value, password: $('#a_new').value }).then(function () { msg.className = 'err ok'; msg.textContent = t('Password changed. Other devices were signed out.'); $('#a_cur').value = ''; $('#a_new').value = ''; }).catch(function (e) { msg.textContent = e.message; });
-    } }));
-    pane.appendChild(plate);
+  function draw(again) {
+    var n = ++turn;
+    return load(view).then(function (j) {
+      if (n !== turn || (again === true && (JSON.stringify(j) === seen || $('#dlg').open))) return;
+      seen = JSON.stringify(j); $('#view').replaceChildren.apply($('#view'), [strip()].concat(VIEW[view](j)).filter(Boolean));
+    }).catch(function (e) { if (n === turn && again !== true && !e.need) $('#view').replaceChildren(el('p', { class: 'dj-say no', text: e.message }), el('p', {}, [cap('cy', DjinjaApp.say('Try again'), draw)])); });
   }
+  function go(v) {
+    var other = v !== view, m = $('#view'); view = v;
+    $('.dj-toolbar').classList.remove('hide');
+    document.querySelectorAll('.dj-toolbar [data-v]').forEach(function (b, i) {
+      b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-current', b.dataset.v === v ? 'page' : 'false');
+      b.title = t(['Products', 'Promotions', 'Orders', 'Bookings', 'My website', 'History'][i]); b.querySelector('.lbl').textContent = I18N.tabs()[i];
+    });
+    if (other) { m.classList.remove('dj-sweep'); void m.offsetWidth; m.classList.add('dj-sweep'); }
+    clearInterval(timer);
+    if (me && (v === 'orders' || v === 'bookings')) timer = setInterval(function () { if (!document.hidden && !document.documentElement.classList.contains('dj-locked')) draw(true); }, 5000);
+    return draw();
+  }
+  function firstTime() { $('.dj-toolbar').classList.add('hide'); $('#view').replaceChildren(box([el('h2', { text: t('Your business') }), nameForm('Save')])); $('#biz').focus(); }
+  function open(j) { if (j.slug) { me = j; go(view); } else firstTime(); }
+  // the toolbar waits until the site is here: a tab pressed before that would show the sample shop
+  function mine() { me = null; $('.dj-toolbar').classList.add('hide'); api('GET', 'me').then(open).catch(function (e) { if (!e.need) $('#view').replaceChildren(el('p', { class: 'dj-say no', text: e.message }), el('p', {}, [cap('cy', DjinjaApp.say('Try again'), mine)])); }); }
 
-  // ---------- light / dark, the same switch and the same saved choice as djinja-c.com
-  function themeIcon() { $('#themeToggle').textContent = document.documentElement.classList.contains('light') ? '☾' : '☀'; }
-  $('#themeToggle').addEventListener('click', function () {
-    var light = document.documentElement.classList.toggle('light');
-    store.set('djinja_theme', light ? 'light' : 'dark'); themeIcon();
+  document.querySelector('.dj-toolbar').addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); });
+  function bare(k) { return t(k).replace(/^\+\s*/, ''); }
+  I18N.apply();
+  DjinjaApp.start({
+    app: '2dweb', name: '2DWEB', title: '2DWeb', logo: './assets/logo.png', gate: 'plan',
+    about: 'Change your products, prices and promotions yourself. Your website updates by itself.',
+    // without the plan: the sample shop, or what they made before, to look at
+    sample: { text: 'See it with a sample shop', run: function () { me = null; go('items'); api('GET', 'me', null, true).then(function (j) { if (j.slug) open(j); }).catch(function () {}); } },
+    menu: function () { return [
+      { title: 'My website', rows: [ { icon: 'plus', text: bare('+ Add a product'), run: function () { go('items'); itemForm(); } }, { icon: 'star', text: bare('+ Add a promotion'), run: function () { go('promos'); promoForm(); } } ] },
+      { title: 'Orders', rows: [ { icon: 'list', text: bare('+ Add an order'), run: function () { go('orders'); orderForm(); } }, { icon: 'clock', text: bare('+ Add a booking'), run: function () { go('bookings'); bookingForm(); } } ] },
+      { title: 'Apps', rows: [ { icon: 'apps', text: 'All apps', href: 'https://djinja-c.com/account.html' } ] } ]; },
+    // called again when only the credits changed: then the screen stays as it is
+    onMember: function (m) {
+      var now = m ? m.email + JSON.stringify(m.apps['2dweb']) : '';
+      if (now && now === whose) return;
+      whose = now; clearInterval(timer); if (m) mine(); else me = null;
+    }
   });
-  themeIcon();
-
-  // ---------- install as an app (Chrome, Edge, Android)
-  var deferred = null;
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; $('#install').classList.remove('hide'); });
-  $('#install').addEventListener('click', function () {
-    if (!deferred) return; deferred.prompt();
-    deferred.userChoice.then(function () { deferred = null; $('#install').classList.add('hide'); });
-  });
-  window.addEventListener('appinstalled', function () { $('#install').classList.add('hide'); });
-  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
-
-  // ---------- boot
-  I18N.mount($('#langSlot')); I18N.apply();
-  I18N.onChange(function () { render(); });
-  var qs = new URLSearchParams(location.search);
-  $('#lsite').value = qs.get('c') || store.get('dw_site') || '';
-  if (token) api('GET', 'me').then(start).catch(function () { signedOut(); }); else guest();
-  // The link from the reset email: open the "choose a new password" screen, and take the
-  // token out of the address bar so it is not left in the history or shared by mistake.
-  // Links from djinja-c.com: ?signin opens the sign-in box, ?signup opens "create account".
-  if (!token && (qs.has('signin') || qs.has('signup'))) { history.replaceState(null, '', location.pathname); openAuth(qs.has('signup')); }
-  var rt = qs.get('reset');
-  if (rt && /^[a-f0-9]{64}$/.test(rt)) {
-    resetToken = rt; history.replaceState(null, '', location.pathname);
-    $('#authWhy').classList.add('hide'); swap('reset'); $('#rerr').textContent = '';
-    $('#auth').showModal(); $('#rpw').focus();
-  }
+  I18N.mount($('.dj-appbar [data-lang-slot]'));
+  I18N.onChange(function () { $('#dlg').close(); if (me || $('.dj-toolbar .lbl').textContent) go(view); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
 </script>
 </body>

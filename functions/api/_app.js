@@ -1,5 +1,5 @@
-// 2DWeb API. Every client-facing query carries the client id from the
-// session, so one client can never read or change another's data.
+// 2DWeb API. Every client-facing query carries the client id of the member who is
+// signed in, so one client can never read or change another's data.
 // `handle(request, env)` is pure enough to test in Node with a stand-in database.
 
 const J = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
@@ -9,25 +9,13 @@ const bad = (msg, status = 400, headers) => J({ error: msg }, status, headers);
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 const rnd = (n = 16) => hex(crypto.getRandomValues(new Uint8Array(n)));
 const enc = (s) => new TextEncoder().encode(s);
-const fromHex = (h) => new Uint8Array(h.match(/../g).map((x) => parseInt(x, 16)));
 const sha = async (s) => hex(await crypto.subtle.digest('SHA-256', enc(s)));
 function same(a, b) {
   if (!a || !b || a.length !== b.length) return false;
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
-async function hashPw(pw, salt) {
-  const k = await crypto.subtle.importKey('raw', enc(pw), 'PBKDF2', false, ['deriveBits']);
-  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: fromHex(salt), iterations: 100000 }, k, 256));
-}
-// Easy to read out over the phone: four short words and a number.
-const WORDS = ['coral', 'mango', 'river', 'tiger', 'cloud', 'lemon', 'amber', 'delta', 'forest', 'harbor', 'island', 'jungle', 'maple', 'ocean', 'pearl', 'quartz', 'sunny', 'tulip', 'velvet', 'willow'];
-export function makePassword() {
-  const r = crypto.getRandomValues(new Uint32Array(5));
-  return `${WORDS[r[0] % 20]}-${WORDS[r[1] % 20]}-${WORDS[r[2] % 20]}-${10 + (r[3] % 90)}`;
-}
 
-const MIN_PW = 8;
 const today = (tz) => new Date(Date.now() + (tz || 0) * 3600e3).toISOString().slice(0, 10);
 const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(Date.parse(s + 'T00:00:00Z'));
 const text = (v, n) => (v == null ? null : String(v).trim().slice(0, n) || null);
@@ -131,16 +119,51 @@ async function update(db, table, id, clientId, v) {
     .bind(...keys.map((k) => v[k]), id, clientId).run();
 }
 
-// The sign-in is the owner's email: the same email as their Djinja-C account, so a payment can be matched to a site.
-function cleanEmail(v) {
+const cleanEmail = (v) => {
   const e = String(v || '').trim().toLowerCase();
   return e.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) ? e : null;
+};
+// A site belongs to one email. Its short name is made from the business name and never changes, because the
+// client's website asks for it; a number is added when it is taken. (pw_hash and pw_salt: columns of the old
+// passwords, empty since every member signs in with a Djinja-C account.)
+async function newClient(db, name, tz, email, slug) {
+  const base = slug || name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'site';
+  for (let i = 1; i < 1000; i++) {
+    await db.prepare("INSERT INTO clients (slug, name, tz_hours, email, pw_hash, pw_salt) VALUES (?, ?, ?, ?, '', '') ON CONFLICT DO NOTHING").bind(i > 1 ? base + '-' + i : base, name, tz, email).run();
+    const cl = await db.prepare('SELECT * FROM clients WHERE email = ?').bind(email).first();
+    if (cl) return cl; // this one, or the one the same person's other tab made a moment ago
+  }
 }
 
-async function newClient(db, slug, name, tz, pw, email) {
-  const salt = rnd(16);
-  await db.prepare('INSERT INTO clients (slug, name, tz_hours, pw_hash, pw_salt, email) VALUES (?, ?, ?, ?, ?, ?)')
-    .bind(slug, name, tz, await hashPw(pw, salt), salt, email).run();
+// ---- Who is asking. The app sends its Djinja-C sign-in (dj_...). djinja-c.com says whose it is and whether the plan
+// opens 2DWeb. For a paying member that answer is kept ten minutes, and it counts for 14 days while djinja-c.com
+// cannot be reached. Nothing the browser says about the email or the plan is believed.
+const paid = (c) => !!c.plan && (!c.paid_until || c.paid_until >= today(0));
+const NOBODY = { status: 401, need: 'signin', error: 'Please sign in' }, UNPAID = { status: 402, need: 'pay', error: 'Your 2DWeb subscription is not active.' };
+async function accountMe(token) {
+  const r = await fetch('https://djinja-c.com/api/account/me', { headers: { authorization: 'Bearer ' + token } });
+  return r.ok ? r.json() : r.status === 401 ? null : undefined;
+}
+const remember = (db, hash, id) => db.prepare("INSERT INTO sessions (hash, client_id, expires) VALUES (?, ?, datetime('now', '+14 days')) ON CONFLICT (hash) DO UPDATE SET client_id = excluded.client_id, expires = excluded.expires").bind(hash, id).run();
+// -> the member's row of `clients`; { hash, email, plan } for a paying member who has no site yet; or { error, status, need }
+async function member(request, env) {
+  const db = env.DB, token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!/^dj_[\w-]{20,200}$/.test(token)) return NOBODY;
+  const hash = await sha(token);
+  const known = await db.prepare("SELECT c.*, s.expires > datetime('now', '+14 days', '-10 minutes') AS fresh FROM sessions s JOIN clients c ON c.id = s.client_id WHERE s.hash = ? AND s.expires > datetime('now') AND c.active = 1").bind(hash).first();
+  if (known && known.fresh && paid(known)) return known;
+  let me;
+  try { me = await (env.accountMe || accountMe)(token); } catch { /* no answer */ }
+  if (me === null) { await db.prepare('DELETE FROM sessions WHERE hash = ?').bind(hash).run(); return NOBODY; }
+  const email = me && cleanEmail(me.email);
+  if (!email) return known || { status: 503, error: 'djinja-c.com did not answer. Try again in a moment.' };
+  const has = (me.apps && me.apps['2dweb']) || null, plan = has && (has.plan || 'active'), until = has && (has.until || null);
+  const cl = await db.prepare('SELECT * FROM clients WHERE email = ?').bind(email).first();
+  if (!cl) return has ? { hash, email, plan, paid_until: until } : { ...UNPAID, email };
+  if (!cl.active) return { status: 403, error: 'This website is switched off. Write to hello@djinja-c.com.' };
+  await db.prepare('UPDATE clients SET plan = ?, paid_until = ? WHERE id = ?').bind(plan, until, cl.id).run();
+  await remember(db, hash, cl.id);
+  return Object.assign(cl, { plan, paid_until: until });
 }
 
 export async function handle(request, env) {
@@ -197,7 +220,7 @@ export async function handle(request, env) {
   }
   if (a === 'public' && method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
 
-  // ---- master (Carlos): create clients, reset passwords
+  // ---- master (Carlos): prepare a site for a client, who then opens it with their Djinja-C account
   if (a === 'master') {
     if (!same(request.headers.get('x-admin-secret') || '', env.ADMIN_SECRET || '')) return bad('Not allowed', 401);
     if (b2 === 'clients' && !c2 && method === 'GET') {
@@ -211,34 +234,11 @@ export async function handle(request, env) {
       if (!slug || !/^[a-z0-9-]+$/.test(slug)) return bad('Site name: lowercase letters, numbers and dashes only');
       if (!name) return bad('Business name is required');
       const email = cleanEmail(b.email);
-      if (!email) return bad("The owner's email is required: it is their sign-in and links their Djinja-C account");
-      let pw = text(b.password, 100) || makePassword();
-      if (pw.length < MIN_PW) return bad(`Password needs at least ${MIN_PW} characters`);
+      if (!email) return bad("The owner's email is required: they open the site with the Djinja-C account of that email");
       if (await db.prepare('SELECT 1 AS x FROM clients WHERE slug = ?').bind(slug).first()) return bad('That site already exists', 409);
       if (await db.prepare('SELECT 1 AS x FROM clients WHERE email = ?').bind(email).first()) return bad('That email already has a site', 409);
-      await newClient(db, slug, name, intOrNull(b.tz_hours) || 0, pw, email);
-      return J({ slug, email, password: pw, note: 'Shown once. Give it to the client.' }, 201);
-    }
-    if (b2 === 'clients' && c2 && path[3] === 'password' && method === 'POST') {
-      const cl = await db.prepare('SELECT id FROM clients WHERE slug = ?').bind(c2).first();
-      if (!cl) return bad('Unknown site', 404);
-      const b = await body(request);
-      const pw = text(b.password, 100) || makePassword();
-      if (pw.length < MIN_PW) return bad(`Password needs at least ${MIN_PW} characters`);
-      const salt = rnd(16);
-      await db.prepare('UPDATE clients SET pw_hash = ?, pw_salt = ? WHERE id = ?').bind(await hashPw(pw, salt), salt, cl.id).run();
-      await db.prepare('DELETE FROM sessions WHERE client_id = ?').bind(cl.id).run();
-      return J({ slug: c2, password: pw, note: 'Shown once. All old sign-ins were ended.' });
-    }
-    if (b2 === 'clients' && c2 && path[3] === 'plan' && method === 'POST') {
-      const cl = await db.prepare('SELECT id FROM clients WHERE slug = ?').bind(c2).first();
-      if (!cl) return bad('Unknown site', 404);
-      const b = await body(request);
-      const plan = text(b.plan, 40) || null;
-      const until = b.paid_until ? String(b.paid_until) : null;
-      if (until && !/^\d{4}-\d{2}-\d{2}$/.test(until)) return bad('paid_until must be YYYY-MM-DD');
-      await db.prepare('UPDATE clients SET plan = ?, paid_until = ? WHERE id = ?').bind(plan, until, cl.id).run();
-      return J({ slug: c2, plan, paid_until: until });
+      await newClient(db, name, intOrNull(b.tz_hours) || 0, email, slug);
+      return J({ slug, email }, 201);
     }
     if (b2 === 'clients' && c2 && path[3] === 'import' && method === 'POST') {
       const cl = await db.prepare('SELECT id FROM clients WHERE slug = ?').bind(c2).first();
@@ -260,168 +260,28 @@ export async function handle(request, env) {
     return bad('Not found', 404);
   }
 
-  // ---- sign up: a business makes its own account with its email (the same email as its Djinja-C account)
-  if (a === 'signup' && method === 'POST') {
-    const b = await body(request);
-    const ip = request.headers.get('cf-connecting-ip') || 'x';
-    const key = 'signup|' + ip;
-    const recent = await db.prepare("SELECT COUNT(*) AS n FROM login_fails WHERE key = ? AND at > datetime('now', '-60 minutes')").bind(key).first();
-    if (recent && recent.n >= 5) return bad('Too many sign-ups from here. Try again in an hour.', 429);
-    const name = text(b.name, 120);
-    const email = cleanEmail(b.email);
-    const pw = String(b.password || '');
+  // ---- everything below is for the member who is signed in
+  const who = await member(request, env);
+  if (who.error) return J({ error: who.error, need: who.need, email: who.email }, who.status);
+  const cid = who.id, subscribed = paid(who);
+  if (a === 'me' && method === 'GET') return J({ slug: who.slug, name: who.name, email: who.email, subscribed });
+  // Changing anything needs the plan. Reading what you made never does.
+  if (method !== 'GET' && !subscribed) return J({ error: UNPAID.error, need: 'pay', email: who.email }, 402);
+  // The first visit gives the business name, and that makes the site. Later the same call changes the name.
+  if (a === 'me' && method === 'PUT') {
+    const b = await body(request), name = text(b.name, 120), tz = intOrNull(b.tz_hours), hours = tz != null && Math.abs(tz) <= 14 ? tz : who.tz_hours || 0;
     if (!name) return bad('Your business name is required');
-    if (!email) return bad('Enter a valid email: it is your sign-in and links your Djinja-C account');
-    if (pw.length < MIN_PW) return bad(`Password needs at least ${MIN_PW} characters`);
-    await db.prepare('INSERT INTO login_fails (key) VALUES (?)').bind(key).run();
-    if (await db.prepare('SELECT 1 AS x FROM clients WHERE email = ?').bind(email).first()) return bad('That email already has an account. Sign in instead.', 409);
-    // The site's short name is made from the business name; a number is added if it is taken.
-    const base = (name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30)) || 'site';
-    let slug = base;
-    for (let i = 2; await db.prepare('SELECT 1 AS x FROM clients WHERE slug = ?').bind(slug).first(); i++) slug = base + '-' + i;
-    await newClient(db, slug, name, 0, pw, email);
-    const cl = await db.prepare('SELECT * FROM clients WHERE slug = ?').bind(slug).first();
-    const t = rnd(32);
-    await db.prepare("INSERT INTO sessions (hash, client_id, expires) VALUES (?, ?, datetime('now', '+30 days'))").bind(await sha(t), cl.id).run();
-    return J({ token: t, client: { slug: cl.slug, name: cl.name, email: cl.email } }, 201);
-  }
-
-  // ---- one Djinja-C login: the app sends people to djinja-c.com/auth.html, they come back
-  // with a Djinja-C session token, and this trades it for a 2DWeb session. The token is
-  // checked with the login service itself; nothing the browser says about the email is trusted.
-  if (a === 'sso' && method === 'POST') {
-    const b = await body(request);
-    const tk = String(b.token || '');
-    if (!tk || tk.length > 4000) return bad('Your Djinja-C sign-in did not come through. Try again.', 401);
-    let user = null;
-    try { user = env.verifyDjinja ? await env.verifyDjinja(tk) : await djinjaUser(tk); } catch { user = null; }
-    const email = user && cleanEmail(user.email);
-    if (!email) return bad('Your Djinja-C sign-in did not come through. Try again.', 401);
-    let cl = await db.prepare('SELECT * FROM clients WHERE email = ?').bind(email).first();
-    if (cl && !cl.active) return bad('Wrong email or password', 401);
-    if (!cl) {
-      // First visit: the account is made from the Djinja-C account. It has no 2DWeb password
-      // of its own (a random one nobody knows); signing in is always through Djinja-C.
-      const name = text((user.user_metadata && (user.user_metadata.business || user.user_metadata.full_name || user.user_metadata.name)) || email.split('@')[0], 120);
-      const base = (name.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30)) || 'site';
-      let slug = base;
-      for (let i = 2; await db.prepare('SELECT 1 AS x FROM clients WHERE slug = ?').bind(slug).first(); i++) slug = base + '-' + i;
-      await newClient(db, slug, name, 0, rnd(24), email);
-      cl = await db.prepare('SELECT * FROM clients WHERE email = ?').bind(email).first();
+    if (cid) {
+      await db.prepare('UPDATE clients SET name = ?, tz_hours = ? WHERE id = ?').bind(name, hours, cid).run();
+      if (name !== who.name) await log(db, cid, 'name changed', name, { name: who.name }, { name });
+      return J({ slug: who.slug, name, email: who.email, subscribed });
     }
-    // What they have paid for comes from djinja-c.com's protected list, never from the
-    // login profile (the user can edit that). If djinja-c.com cannot be reached, the plan
-    // already on file stays as it is.
-    let acct = null;
-    try { acct = env.accountMe ? await env.accountMe(tk) : await accountMe(tk); } catch { acct = null; }
-    if (acct && acct.apps) {
-      const w = acct.apps['2dweb'];
-      await db.prepare('UPDATE clients SET plan = ?, paid_until = ? WHERE id = ?').bind(w ? (w.plan || 'active') : null, w ? (w.until || null) : null, cl.id).run();
-      cl = await db.prepare('SELECT * FROM clients WHERE id = ?').bind(cl.id).first();
-    }
-    const subscribed = !!cl.plan && (!cl.paid_until || cl.paid_until >= today(0));
-    const t = rnd(32);
-    await db.prepare("INSERT INTO sessions (hash, client_id, expires) VALUES (?, ?, datetime('now', '+30 days'))").bind(await sha(t), cl.id).run();
-    return J({ token: t, client: { slug: cl.slug, name: cl.name, email: cl.email, subscribed } });
+    const cl = await newClient(db, name, hours, who.email);
+    await db.prepare('UPDATE clients SET plan = ?, paid_until = ? WHERE id = ?').bind(who.plan, who.paid_until, cl.id).run();
+    await remember(db, who.hash, cl.id);
+    return J({ slug: cl.slug, name: cl.name, email: cl.email, subscribed: true }, 201);
   }
-
-  // ---- sign in
-  if (a === 'login' && method === 'POST') {
-    const b = await body(request);
-    const email = cleanEmail(b.email) || '';
-    const pw = String(b.password || '');
-    const key = `${email}|${request.headers.get('cf-connecting-ip') || 'x'}`;
-    const fails = await db.prepare("SELECT COUNT(*) AS n FROM login_fails WHERE key = ? AND at > datetime('now', '-15 minutes')").bind(key).first();
-    if (fails && fails.n >= 5) return bad('Too many tries. Wait 15 minutes.', 429);
-    const cl = email ? await db.prepare('SELECT * FROM clients WHERE email = ? AND active = 1').bind(email).first() : null;
-    // Same work whether or not the email exists, so timing does not reveal it.
-    const salt = cl ? cl.pw_salt : '00'.repeat(16);
-    const got = await hashPw(pw, salt);
-    if (!cl || !same(got, cl.pw_hash)) {
-      await db.prepare('INSERT INTO login_fails (key) VALUES (?)').bind(key).run();
-      return bad('Wrong email or password', 401);
-    }
-    const t = rnd(32);
-    await db.prepare("INSERT INTO sessions (hash, client_id, expires) VALUES (?, ?, datetime('now', '+30 days'))").bind(await sha(t), cl.id).run();
-    return J({ token: t, client: { slug: cl.slug, name: cl.name, email: cl.email } });
-  }
-
-  // ---- forgot password: email a one-hour link. The answer is the same whether or not the
-  // email has an account, so nobody can use this to find out who is a customer.
-  if (a === 'forgot' && method === 'POST') {
-    const b = await body(request);
-    const email = cleanEmail(b.email);
-    if (!email) return bad('Enter a valid email: it is your sign-in and links your Djinja-C account');
-    if (!env.RESEND_API_KEY && !env.sendMail) return bad('Password reset by email is not available yet.', 503);
-    const key = 'forgot|' + (request.headers.get('cf-connecting-ip') || 'x');
-    const recent = await db.prepare("SELECT COUNT(*) AS n FROM login_fails WHERE key = ? AND at > datetime('now', '-60 minutes')").bind(key).first();
-    if (recent && recent.n >= 5) return bad('Too many tries. Try again in an hour.', 429);
-    await db.prepare('INSERT INTO login_fails (key) VALUES (?)').bind(key).run();
-    const cl = await db.prepare('SELECT id, name FROM clients WHERE email = ? AND active = 1').bind(email).first();
-    if (cl) {
-      const t = rnd(32);
-      await db.prepare('DELETE FROM resets WHERE client_id = ?').bind(cl.id).run();
-      await db.prepare("INSERT INTO resets (hash, client_id, expires) VALUES (?, ?, datetime('now', '+60 minutes'))").bind(await sha(t), cl.id).run();
-      const link = `${url.origin}/?reset=${t}`;
-      const m = resetMail(b.lang, link);
-      try {
-        if (env.sendMail) await env.sendMail({ to: email, subject: m.subject, text: m.text, link });
-        else {
-          const r = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-            body: JSON.stringify({ from: '2DWeb <no-reply@djinja-c.com>', to: [email], subject: m.subject, text: m.text, html: m.html }),
-          });
-          if (!r.ok) return bad('The email could not be sent. Try again in a few minutes.', 502);
-        }
-      } catch { return bad('The email could not be sent. Try again in a few minutes.', 502); }
-    }
-    return J({ ok: true });
-  }
-  if (a === 'reset' && method === 'POST') {
-    const b = await body(request);
-    const t = String(b.token || '');
-    const pw = String(b.password || '');
-    if (pw.length < MIN_PW) return bad(`New password needs at least ${MIN_PW} characters`);
-    const row = /^[a-f0-9]{64}$/.test(t)
-      ? await db.prepare("SELECT r.hash, c.* FROM resets r JOIN clients c ON c.id = r.client_id WHERE r.hash = ? AND r.expires > datetime('now') AND c.active = 1").bind(await sha(t)).first()
-      : null;
-    if (!row) return bad('This reset link has expired or was already used. Ask for a new one.', 400);
-    const salt = rnd(16);
-    await db.prepare('UPDATE clients SET pw_hash = ?, pw_salt = ? WHERE id = ?').bind(await hashPw(pw, salt), salt, row.id).run();
-    await db.prepare('DELETE FROM resets WHERE client_id = ?').bind(row.id).run();
-    await db.prepare('DELETE FROM sessions WHERE client_id = ?').bind(row.id).run();
-    const s = rnd(32);
-    await db.prepare("INSERT INTO sessions (hash, client_id, expires) VALUES (?, ?, datetime('now', '+30 days'))").bind(await sha(s), row.id).run();
-    return J({ token: s, client: { slug: row.slug, name: row.name, email: row.email } });
-  }
-
-  // ---- everything below needs a signed-in client
-  const tok = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-  const sess = /^[a-f0-9]{64}$/.test(tok)
-    ? await db.prepare("SELECT c.* FROM sessions s JOIN clients c ON c.id = s.client_id WHERE s.hash = ? AND s.expires > datetime('now') AND c.active = 1").bind(await sha(tok)).first()
-    : null;
-  if (!sess) return bad('Please sign in', 401);
-  const cid = sess.id;
-  // Changing anything needs a 2DWeb subscription. Reading your own data never does.
-  const subscribed = !!sess.plan && (!sess.paid_until || sess.paid_until >= today(0));
-  if (method !== 'GET' && !subscribed && ['items', 'promos', 'orders', 'bookings'].includes(a)) return bad('Your 2DWeb subscription is not active.', 402);
-
-  if (a === 'me' && method === 'GET') return J({ slug: sess.slug, name: sess.name, email: sess.email, plan: sess.plan, paid_until: sess.paid_until, subscribed });
-  if (a === 'logout' && method === 'POST') {
-    await db.prepare('DELETE FROM sessions WHERE hash = ?').bind(await sha(tok)).run();
-    return J({ ok: true });
-  }
-  if (a === 'password' && method === 'POST') {
-    const b = await body(request);
-    if (!same(await hashPw(String(b.current || ''), sess.pw_salt), sess.pw_hash)) return bad('Current password is wrong', 401);
-    const pw = String(b.password || '');
-    if (pw.length < MIN_PW) return bad(`New password needs at least ${MIN_PW} characters`);
-    const salt = rnd(16);
-    await db.prepare('UPDATE clients SET pw_hash = ?, pw_salt = ? WHERE id = ?').bind(await hashPw(pw, salt), salt, cid).run();
-    await db.prepare('DELETE FROM sessions WHERE client_id = ? AND hash <> ?').bind(cid, await sha(tok)).run();
-    return J({ ok: true });
-  }
+  if (!cid) return bad('Your business name is required', 409);
   if (a === 'history' && method === 'GET') {
     const r = await db.prepare('SELECT id, what, ref, before, after, at FROM changes WHERE client_id = ? ORDER BY id DESC LIMIT 100').bind(cid).all();
     return J({ changes: r.results });
@@ -468,7 +328,7 @@ export async function handle(request, env) {
   if (a === 'promos') {
     if (!b2 && method === 'GET') {
       const r = await db.prepare('SELECT * FROM promos WHERE client_id = ? ORDER BY id DESC').bind(cid).all();
-      return J({ promos: r.results, today: today(sess.tz_hours) });
+      return J({ promos: r.results, today: today(who.tz_hours) });
     }
     if (!b2 && method === 'POST') {
       const k = checkPromo(await body(request), false);
@@ -555,7 +415,7 @@ export async function handle(request, env) {
       const r = date && isDate(date)
         ? await db.prepare('SELECT * FROM bookings WHERE client_id = ? AND date = ? ORDER BY time').bind(cid, date).all()
         : await db.prepare('SELECT * FROM bookings WHERE client_id = ? ORDER BY date, time').bind(cid).all();
-      return J({ bookings: r.results, today: today(sess.tz_hours) });
+      return J({ bookings: r.results, today: today(who.tz_hours) });
     }
     if (!b2 && method === 'POST') {
       const k = checkBooking(await body(request), false);
@@ -585,40 +445,4 @@ export async function handle(request, env) {
   }
   return bad('Not found', 404);
 }
-// The reset email, in the language the page was showing.
-const MAIL = {
-  en: ['Reset your 2DWeb password', 'Someone asked to reset the password for your 2DWeb account.', 'Choose a new password', 'The link works for one hour. If it was not you, ignore this email: your password stays the same.'],
-  pt: ['Redefinir a palavra-passe do 2DWeb', 'Foi pedido para redefinir a palavra-passe da sua conta 2DWeb.', 'Escolher nova palavra-passe', 'O link funciona durante uma hora. Se não foi você, ignore este email: a sua palavra-passe não muda.'],
-  es: ['Restablece tu contraseña de 2DWeb', 'Alguien pidió restablecer la contraseña de tu cuenta 2DWeb.', 'Elegir una contraseña nueva', 'El enlace funciona durante una hora. Si no fuiste tú, ignora este email: tu contraseña no cambia.'],
-  fr: ['Réinitialisez votre mot de passe 2DWeb', 'Une réinitialisation du mot de passe de votre compte 2DWeb a été demandée.', 'Choisir un nouveau mot de passe', "Le lien fonctionne pendant une heure. Si ce n'était pas vous, ignorez cet email : votre mot de passe ne change pas."],
-  de: ['2DWeb-Passwort zurücksetzen', 'Für Ihr 2DWeb-Konto wurde das Zurücksetzen des Passworts angefordert.', 'Neues Passwort wählen', 'Der Link gilt eine Stunde. Wenn Sie das nicht waren, ignorieren Sie diese E-Mail: Ihr Passwort bleibt gleich.'],
-  it: ['Reimposta la password di 2DWeb', 'È stato chiesto di reimpostare la password del tuo account 2DWeb.', 'Scegli una nuova password', "Il link funziona per un'ora. Se non sei stato tu, ignora questa email: la tua password non cambia."],
-  id: ['Atur ulang kata sandi 2DWeb', 'Ada permintaan untuk mengatur ulang kata sandi akun 2DWeb Anda.', 'Pilih kata sandi baru', 'Tautan berlaku satu jam. Jika bukan Anda, abaikan email ini: kata sandi Anda tidak berubah.'],
-  zh: ['重置你的 2DWeb 密码', '有人请求重置你的 2DWeb 账户密码。', '设置新密码', '该链接一小时内有效。如果不是你本人操作，请忽略此邮件，你的密码不会改变。'],
-  ja: ['2DWeb のパスワードを再設定', '2DWeb アカウントのパスワード再設定が依頼されました。', '新しいパスワードを設定', 'リンクの有効期限は1時間です。心当たりがない場合はこのメールを無視してください。パスワードは変わりません。'],
-  ko: ['2DWeb 비밀번호 재설정', '2DWeb 계정의 비밀번호 재설정이 요청되었습니다.', '새 비밀번호 설정', '링크는 1시간 동안 유효합니다. 본인이 요청하지 않았다면 이 이메일을 무시하세요. 비밀번호는 그대로 유지됩니다.'],
-  ru: ['Сброс пароля 2DWeb', 'Поступил запрос на сброс пароля вашей учётной записи 2DWeb.', 'Задать новый пароль', 'Ссылка действует один час. Если это были не вы, просто проигнорируйте письмо: пароль останется прежним.'],
-};
-function resetMail(lang, link) {
-  const m = MAIL[lang] || MAIL.en;
-  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  return {
-    subject: m[0],
-    text: `${m[1]}\n\n${m[2]}: ${link}\n\n${m[3]}\n\nDjinja-C`,
-    html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#14202e;max-width:520px"><p>${esc(m[1])}</p><p><a href="${link}" style="display:inline-block;background:#00a04c;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">${esc(m[2])}</a></p><p style="color:#556">${esc(m[3])}</p><p style="color:#889">Djinja-C</p></div>`,
-  };
-}
 function pick(row, v) { const o = {}; for (const k of Object.keys(v)) o[k] = row[k]; return o; }
-// The Djinja-C account (the login on djinja-c.com). The publishable key is public by design:
-// it only lets the login service confirm a token that someone already holds.
-const DJINJA_AUTH = 'https://wydgdaqhltddeqafgvea.supabase.co';
-const DJINJA_KEY = 'sb_publishable_-uCVHsSGQY_ct8puRbYx8w_Weu4ElKn';
-// Which Djinja-C apps this login has paid for (djinja-c.com/api/account/me).
-async function accountMe(token) {
-  const r = await fetch('https://djinja-c.com/api/account/me', { headers: { authorization: 'Bearer ' + token } });
-  return r.ok ? r.json() : null;
-}
-async function djinjaUser(token) {
-  const r = await fetch(DJINJA_AUTH + '/auth/v1/user', { headers: { apikey: DJINJA_KEY, authorization: 'Bearer ' + token } });
-  return r.ok ? r.json() : null;
-}
